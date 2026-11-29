@@ -73,10 +73,11 @@ h1, h2, h3, p { margin: 0; }
   .phone__btn--vol-down { left: -3px; top: 294px; height: 62px; }
   .phone__btn--power { right: -3px; top: 250px; height: 100px; }
   /* status bar + camera island over the top of every screen; home indicator over the bottom */
-  .sysbar { display: flex; position: absolute; z-index: 5; inset: 0 0 auto; height: 54px; align-items: center; justify-content: flex-start; padding: var(--igds-ref-space-200) var(--igds-ref-space-800) 0 var(--igds-ref-space-900); pointer-events: none; color: var(--igds-base-color-text-subtle-primary); }
+  .sysbar { display: flex; position: absolute; z-index: 5; inset: 0 0 auto; height: 54px; align-items: center; justify-content: space-between; padding: var(--igds-ref-space-200) var(--igds-ref-space-800) 0 var(--igds-ref-space-900); pointer-events: none; color: var(--igds-base-color-text-subtle-primary); }
   .sysbar__time { font: var(--igds-base-type-body-medium); width: 54px; text-align: center; }
   .sysbar__island { position: absolute; top: 11px; left: 50%; translate: -50% 0; width: 124px; height: 36px; border-radius: var(--igds-ref-border-radius-full); background: var(--igds-base-color-background-inverted); }
   .sysbar__icons { display: flex; align-items: center; gap: var(--igds-ref-space-100); }
+  .device:not(.device--dark):not(.device--photo):not(.device--chat) .sysbar { background: var(--igds-base-color-background-neutral-secondlevel); } /* solid page colour so scrolling content never shows through the status bar */
   .device--chat .sysbar { background: #FFFFFF; } /* chat: status bar and header read as one white header */
   .device--dark .sysbar { color: var(--igds-base-color-text-subtle-primary-inverted); }
   .home-ind { display: block; position: absolute; z-index: 5; bottom: var(--igds-ref-space-200); left: 50%; translate: -50% 0; width: 134px; height: 5px; border-radius: var(--igds-ref-border-radius-full); background: var(--igds-base-color-text-subtle-primary); pointer-events: none; }
@@ -100,6 +101,29 @@ h1, h2, h3, p { margin: 0; }
 }
 .map__title { display: flex; align-items: center; gap: var(--igds-ref-space-200); font: var(--igds-base-type-body-medium); font-size: var(--igds-ref-font-size-xs); padding-inline: var(--igds-ref-space-200); margin-block-end: var(--igds-ref-space-200); }
 .map__count { font: var(--igds-base-type-badge); color: var(--igds-base-color-text-subtle-secondary); background: var(--igds-base-color-background-neutral-badge); border-radius: var(--igds-ref-border-radius-full); padding: 0 var(--igds-ref-space-250); }
+.map__min { appearance: none; border: 0; background: none; cursor: pointer; margin-inline-start: auto; width: 28px; height: 28px; display: inline-grid; place-items: center; border-radius: 8px; color: var(--igds-base-color-text-subtle-secondary); }
+.map__min:hover { background: var(--igds-base-color-background-neutral-secondlevel); }
+.map__min:focus-visible { outline: var(--igds-base-border-width-focused) solid var(--igds-base-color-border-focused); outline-offset: 1px; }
+.map__min-e { display: none; }
+.map--min .map__min-e { display: inline; }
+.map--min .map__min-c { display: none; }
+.map--min #index-list { display: none; }
+.map--min .map__title { margin-block-end: var(--igds-ref-space-200); }
+@media (min-width: 900px) {
+  /* collapsed menu (both tabs): the map leaves the layout and becomes a small floating chip; the workspace takes the full width */
+  body[data-map-min] .stage { grid-template-columns: 1fr; padding: 16px; }
+  body[data-mode="desktop"][data-map-min] .stage { grid-template-columns: 1fr; padding: 16px; }
+  body[data-mode="desktop"][data-map-min] .phone { grid-column: 1; }
+  /* collapsed + desktop: real-website viewing mode — no outer padding, radius, shadow or frame */
+  body[data-mode="desktop"][data-map-min] .stage { padding: 0; gap: 0; min-height: 100dvh; }
+  body[data-mode="desktop"][data-map-min] .device { height: 100dvh; min-height: 0; border-radius: 0; box-shadow: none; border: 0; }
+  body:not([data-mode="desktop"])[data-map-min] .phone { grid-column: 1; justify-self: center; } /* mobile device keeps its size, centred */
+  body[data-map-min] .map { position: fixed; inset-block: 40px auto; inset-inline-end: 24px; z-index: 50; width: auto; padding: 4px 4px 4px 12px; overflow: visible; border-radius: 999px; }
+  body[data-map-min] .map .mode-toggle,
+  body[data-map-min] .map__count { display: none; }
+  body[data-map-min] .map__title { margin: 0; gap: 8px; }
+  body[data-map-min] .map__min { margin-inline-start: 0; }
+}
 .map__group + .map__group { margin-block-start: var(--igds-ref-space-300); padding-block-start: var(--igds-ref-space-300); border-block-start: var(--igds-base-border-width-default) solid var(--igds-base-color-border-divider-default); }
 .map__heading { display: flex; align-items: center; gap: var(--igds-ref-space-200); font: var(--igds-base-type-badge); font-weight: var(--igds-ref-font-weight-medium); color: var(--igds-base-color-text-subtle-secondary); padding-inline: var(--igds-ref-space-200); margin-block-end: var(--igds-ref-space-100); }
 .map__list { list-style: none; margin: 0; padding: 0; }
@@ -128,6 +152,16 @@ h1, h2, h3, p { margin: 0; }
 
 .topbar { display: flex; align-items: center; gap: var(--igds-ref-space-300); padding: var(--igds-ref-space-400) var(--igds-ref-space-500) 0; }
 .topbar__grow { flex: 1; min-width: 0; }
+/* reusable navigation component: text link to the offer page (same on calculator, results and chat) */
+.nav-offer { display: inline-flex; align-items: center; gap: 8px; height: 44px; min-width: 44px; margin-inline-start: -8px; padding: 0 8px; border: 0; background: none; box-shadow: none; cursor: pointer; font: var(--igds-base-type-body-medium); font-size: 16px; font-weight: 400; color: var(--igds-base-color-text-link-primary-default, #0068F5); border-radius: 8px; -webkit-tap-highlight-color: transparent; }
+.nav-offer igds-icon { flex: none; color: inherit; }
+.nav-offer:active { opacity: .7; }
+.nav-offer:focus-visible, .chat__close:focus-visible { outline: var(--igds-base-border-width-focused, 2px) solid var(--igds-ref-israel-blue-500); outline-offset: 2px; }
+.chat__bar { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; column-gap: 8px; padding: 8px var(--igds-ref-space-300) 0; }
+.chat__bar-gap { width: 44px; }
+.chat__close { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; cursor: pointer; color: var(--igds-ref-israel-blue-900, #0C3058); border-radius: 50%; -webkit-tap-highlight-color: transparent; }
+.chat__close:active { background: var(--igds-ref-israel-blue-50, #EAF2FF); }
+
 
 /* typography helpers */
 .title, .chat__title { font: var(--igds-base-type-title-small-bold); }
@@ -169,7 +203,7 @@ h1, h2, h3, p { margin: 0; }
 
 .chat__top { padding-block-end: var(--igds-ref-space-200); }
 .chat__head { display: grid; gap: 2px; }
-.chat__title { margin: 0; }
+.chat__title { margin: 0; font-size: 22px; line-height: 28px; }
 .chat__title:focus { outline: none; }
 .chat__sub { margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .chat__notice { display: flex; align-items: flex-start; gap: var(--igds-ref-space-200); margin: 0 var(--igds-ref-space-500); padding: var(--igds-ref-space-200) var(--igds-ref-space-300); border-radius: var(--igds-ref-border-radius-m); background: var(--igds-base-color-background-prefiled-input-field); font-family: var(--igds-ref-font-family); font-size: 12px; line-height: 16px; color: var(--igds-base-color-text-subtle-secondary); }
@@ -199,7 +233,7 @@ h1, h2, h3, p { margin: 0; }
 .chat__top { padding-block-end: var(--igds-ref-space-200); }
 .chat__notice { margin: 0; padding: 0 var(--igds-ref-space-500); background: none; border-radius: 0; font-size: 12px; line-height: 16px; color: var(--igds-base-color-text-subtle-secondary); }
 .chat__log { padding-block: 24px var(--igds-ref-space-400); gap: 12px; min-height: 0; }
-.chat__msg { max-width: 85%; padding: 10px 14px; font-size: 15px; line-height: 22px; }
+.chat__msg { max-width: 85%; padding: 8px 12px; font-size: var(--igds-light-ref-font-size-s); line-height: var(--igds-light-ref-line-height-l); }
 .chat__msg--user { background: var(--igds-base-color-background-brand-default); color: #FFFFFF; }
 .chat__msg--bot { border: 1px solid var(--igds-base-color-border-divider-default); }
 .chat__msg p { margin: 0; }
@@ -291,7 +325,7 @@ h1, h2, h3, p { margin: 0; }
     #card2-body .detail { row-gap: 16px; }
     #c2-match .fact dt, #c2-match .fact dd { margin: 0; text-align: start; }   /* the browser's default <dd> inline-start margin (40px) pushed values off the label's right edge */
     #c2-match .facts { gap: 12px; margin: 0; }   /* the default <dl> margin was adding ~16px above and below the grid */
-    #c2-match .fact { position: relative; border-radius: 12px; padding: 12px 16px; gap: 2px; background: #FFF; border: 1px solid color-mix(in srgb, var(--igds-base-color-background-brand-default) 14%, #FFF); box-shadow: 0 1px 3px 0 rgba(6, 77, 173, 0.08); }
+    #c2-match .fact { position: relative; border-radius: 12px; padding: 12px 16px; padding-inline-start: 22px; gap: 2px; background: #FFF; border: 1px solid color-mix(in srgb, var(--igds-base-color-background-brand-default) 14%, #FFF); box-shadow: 0 1px 3px 0 rgba(6, 77, 173, 0.08); }
 /* informational accent: a short, centred, rounded 3px DS-blue bar on the reading-start edge (right in RTL); not a control, so no hover/focus styling */
 #c2-match .fact::before { content: ""; position: absolute; inset-inline-start: 6px; top: 50%; height: 50%; width: 3px; transform: translateY(-50%); border-radius: 2px; background: var(--igds-base-color-background-brand-default); pointer-events: none; }
     .chat__cta { margin-block-start: 8px; align-self: flex-start; }
@@ -314,7 +348,7 @@ h1, h2, h3, p { margin: 0; }
 #card2-body .detail { position: relative; z-index: 1; margin-block-start: -24px; border-start-start-radius: 24px; border-start-end-radius: 24px; background: var(--igds-base-color-background-neutral-secondlevel); padding-block-start: 24px; box-shadow: 0 -6px 18px 0 rgba(6, 30, 70, 0.28); clip-path: inset(-40px -40px 0 -40px); }   /* the sheet's shadow lifts it off the photo only; clipped so none spills below the last element */
 
 /* v29: contextual sticky header on the offer details screen — shown only once the material name has scrolled out of view */
-.c2-sticky { position: absolute; inset-inline: 0; top: 0; z-index: 6; box-sizing: border-box; height: calc(47px + env(safe-area-inset-top, 0px)); padding-block-start: calc(12px + env(safe-area-inset-top, 0px)); display: flex; align-items: flex-start; gap: var(--igds-ref-space-300); padding-inline: var(--igds-ref-space-500); background: var(--igds-base-color-background-neutral-default); visibility: hidden; pointer-events: none; opacity: 0; transform: translateY(-4px); transition: opacity .26s ease-out, transform .26s ease-out, visibility 0s linear .26s; }
+.c2-sticky { position: absolute; inset-inline: 0; top: 0; z-index: 6; box-sizing: border-box; height: calc(41px + env(safe-area-inset-top, 0px)); padding-block-start: calc(9px + env(safe-area-inset-top, 0px)); display: flex; align-items: flex-start; gap: var(--igds-ref-space-300); padding-inline: var(--igds-ref-space-500); background: var(--igds-base-color-background-neutral-default); visibility: hidden; pointer-events: none; opacity: 0; transform: translateY(-4px); transition: opacity .26s ease-out, transform .26s ease-out, visibility 0s linear .26s; }
 .c2-sticky.is-visible { visibility: visible; pointer-events: auto; opacity: 1; transform: none; transition: none; }   /* time-based: the bar itself is always fully opaque (nothing shows through); only its title eases in with transform + opacity, 280ms */
 .c2-sticky__title { opacity: 0; transform: translateY(8px); transition: opacity .18s ease-out, transform .26s ease-out; will-change: opacity, transform; }
 .c2-sticky.is-visible .c2-sticky__title { opacity: 1; transform: none; transition: opacity .28s cubic-bezier(0.22, 1, 0.36, 1), transform .28s cubic-bezier(0.22, 1, 0.36, 1); }
@@ -453,7 +487,7 @@ igds-segmented-control { display: block; }
 #c2-match .match-card__title > h2 { flex: 1; min-width: 0; margin: 0; }
 .match-head { appearance: none; border: 0; background: none; margin: 0; padding: 0; width: 100%; display: flex; align-items: center; gap: 20px; font: inherit; color: inherit; text-align: start; cursor: pointer; border-radius: 12px; -webkit-tap-highlight-color: transparent; }   /* the whole header is ONE button: ring + text + link + free space */
 .match-head:focus-visible { outline: var(--igds-base-border-width-focused) solid var(--igds-base-color-border-focused); outline-offset: 4px; }
-.match-text { display: grid; gap: 8px; justify-items: start; min-width: 0; }
+.match-text { display: grid; gap: 0; justify-items: start; min-width: 0; }
 .match-text__h { font-family: var(--igds-ref-font-family); font-size: 18px; line-height: 28px; font-weight: 700; color: var(--igds-base-color-text-subtle-primary); white-space: nowrap; }
 .match-link { display: inline-flex; align-items: center; gap: 4px; font-family: var(--igds-ref-font-family); font-size: 14px; line-height: 20px; font-weight: 500; color: #0066FF; }
 .match-link igds-icon { flex: none; color: #0066FF; }
@@ -526,7 +560,20 @@ igds-segmented-control { display: block; }
 .bar__mark { position: absolute; top: var(--igds-ref-space-minus200); width: 4px; height: 20px; border-radius: var(--igds-ref-border-radius-xs); background: var(--igds-base-color-background-failure-without-text); }
 .bar-legend { display: flex; justify-content: space-between; font: var(--igds-base-type-badge); }
 .assumptions { display: grid; gap: 24px; }
-#calc-form { gap: 28px; }   /* title → first field 28px; fields 24px apart */
+#calc-form { gap: 28px; box-shadow: 0 2px 8px 0 rgba(6, 77, 173, 0.10); }   /* same card shadow as the offer-details panels */
+.calc-cta-inline { display: none; }
+#calc-form [data-action="calc-reset"] { --igds-light-comp-button-size-small: 44px; --igds-light-comp-button-size-small-height: 44px; --igds-light-comp-button-size-small-font-size: 16px; }
+#calc-form [data-action="calc-reset"] { --igds-button-padding-inline-start: 20px; --igds-button-padding-inline-end: 20px; }
+/* mobile calculator: the "to main page" bar scrolls away with the form; the calculate bar stays pinned at the bottom */
+body:not([data-mode="desktop"]) .screen[data-screen="calc"] { overflow-y: auto; }
+body:not([data-mode="desktop"]) .screen[data-screen="calc"] .topbar { flex: none; }
+body:not([data-mode="desktop"]) .screen[data-screen="calc"] .screen__body { flex: none; overflow: visible; }
+body:not([data-mode="desktop"]) .screen[data-screen="calc"] .screen__footer { flex: none; position: sticky; bottom: 0; margin-block-start: auto; z-index: 3; }
+/* mobile results: same behaviour as the calculator */
+body:not([data-mode="desktop"]) .screen[data-screen="results"] { overflow-y: auto; }
+body:not([data-mode="desktop"]) .screen[data-screen="results"] .topbar { flex: none; }
+body:not([data-mode="desktop"]) .screen[data-screen="results"] .screen__body { flex: none; overflow: visible; }
+body:not([data-mode="desktop"]) .screen[data-screen="results"] .screen__footer { flex: none; position: sticky; bottom: 0; margin-block-start: auto; z-index: 3; }   /* title → first field 28px; fields 24px apart */
 [data-screen="calc"] .screen__body { scroll-padding-block: 16px 40px; padding-block-end: 24px; }   /* a focused field is never left under the keyboard or the action bar */
 
 /* ---------- 5א compare ---------- */
@@ -606,6 +653,8 @@ igds-segmented-control { display: block; }
   --gm-hair: #e0e8f5; --gm-line: #d9e0eb; --gm-head-bg: #ebf2ff; --gm-label: #616e80; --gm-value: #1c2433; --gm-footer-bg: #f4f5f7;
   background: #fff; color: var(--gm-ink); font-family: Rubik, sans-serif; }
 .gm .gm-ic { display: block; flex: none; }
+.gm-d { display: none; }
+.gm-main { display: contents; }
 .gm-appbar { flex: none; display: flex; align-items: center; justify-content: flex-start; height: 56px; box-sizing: border-box; padding: 8px 16px; background: #fff; }
 .gm-appbar__actions { display: flex; align-items: center; gap: 24px; }
 .gm-iconbtn { all: unset; box-sizing: border-box; display: grid; place-items: center; width: 40px; height: 40px; margin: -8px; border-radius: var(--igds-ref-border-radius-full); cursor: pointer; }
@@ -682,7 +731,7 @@ igds-segmented-control { display: block; }
   #m-welcome.is-closing .welcome-card { animation: welcome-sheet-down 320ms cubic-bezier(.4, 0, 1, 1) both; }
 }
 .welcome-card__logos { display: flex; align-items: center; justify-content: center; gap: 16px; width: 100%; padding-block-start: 16px; }
-.welcome-card__logos img { display: block; height: 48px; width: auto; max-width: 130px; object-fit: contain; background: transparent; padding: 0; outline: none; }
+.welcome-card__logos img { display: block; height: 44px; width: auto; max-width: 130px; object-fit: contain; background: transparent; padding: 0; outline: none; }
 .welcome-card__sep { display: block; width: 1px; height: 28px; background: var(--igds-base-color-border-divider-default); }
 .welcome-card__hero { display: block; width: 100%; max-width: 320px; height: auto; margin: 0 auto; object-fit: contain; background: transparent; padding: 0; outline: none;
   /* soft fade at the top and sides so the factory smoke and the image edges blend into the card instead of looking cut off */
@@ -701,11 +750,11 @@ igds-segmented-control { display: block; }
    scrim rgba(11,26,85,.6) + 2px blur. Order: logo (24px from the top) → illustration (full width) → headline + description (centred, #122746) → CTA (48px, 24px side padding). */
 #m-welcome .welcome-ov__scrim { background: rgba(11, 26, 85, 0.6); -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px); }
 #m-welcome .welcome-ov__wrap { padding: 0; align-items: flex-end; justify-content: stretch; overflow: hidden; }
-#m-welcome .welcome-card { height: calc(100% - 120px); min-height: min(calc(100% - 56px), 700px); max-height: 95%; padding: 0; gap: 0; border-radius: 36px 36px 0 0; box-shadow: 0 -8px 32px 0 rgba(10, 35, 65, 0.12); overflow: hidden; display: flex; flex-direction: column; align-items: stretch; justify-items: unset;
+#m-welcome .welcome-card { height: calc(100% - 148px); min-height: min(calc(100% - 56px), 672px); max-height: 95%; padding: 0; gap: 0; border-radius: 36px 36px 0 0; box-shadow: 0 -8px 32px 0 rgba(10, 35, 65, 0.12); overflow: hidden; display: flex; flex-direction: column; align-items: stretch; justify-items: unset;
   background-color: #FFFFFF; background-image: linear-gradient(-51deg, rgba(255, 255, 255, 0) 41.483%, rgba(26, 121, 209, 0.16) 99.406%); }
 #m-welcome .welcome-card__scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; box-sizing: border-box; padding: 32px 0 0; text-align: center; }
-#m-welcome .welcome-card__logos { flex: none; padding-block-start: 0; }   /* the two ministry logos (Economy & Industry · Environmental Protection) */
-#m-welcome .welcome-card__hero { flex: 0 1 auto; min-height: 0; display: block; width: 86%; max-width: none; height: auto; aspect-ratio: 662 / 580; object-fit: contain; margin: auto 0 0; -webkit-mask-image: none; mask-image: none; }   /* shrinks (letterboxed) on short screens */
+#m-welcome .welcome-card__logos { flex: none; padding-block-start: 0; margin-block-end: 40px; }   /* guaranteed 24px between the logos and the illustration on every screen */   /* the two ministry logos (Economy & Industry · Environmental Protection) */
+#m-welcome .welcome-card__hero { flex: 0 1 auto; min-height: 0; display: block; width: 78%; max-width: none; height: auto; aspect-ratio: 662 / 580; object-fit: contain; object-position: 50% 100%; min-height: 150px; margin: 0; -webkit-mask-image: none; mask-image: none; }   /* on short screens it scales down (never under the logos); below ~150px the sheet scrolls instead of crushing it */
 #m-welcome .welcome-card__text { flex: none; box-sizing: border-box; width: 100%; padding: 40px 28px 0; gap: 12px; }
 #m-welcome .welcome-card__title { font-size: 28px; line-height: normal; color: #122746; }
 #m-welcome .welcome-card__body { font-size: var(--igds-light-ref-font-size-m); line-height: var(--igds-light-ref-line-height-l); color: #122746; }
@@ -748,13 +797,18 @@ igds-segmented-control { display: block; }
 .featured__cap, .featured__count { pointer-events: none; }
 .featured__expand { position: absolute; top: 12px; inset-inline-end: 12px; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; background: rgba(255, 255, 255, .93); border: 1px solid color-mix(in srgb, var(--igds-base-color-background-brand-default) 18%, #FFF); color: #0C3058; box-shadow: 0 1px 3px 0 rgba(6, 20, 40, .16); pointer-events: none; box-sizing: border-box; }   /* decorative: the whole image is the 44px+ tap target */
 /* v69/v73 full-screen photo viewer (inside the phone) */
-.photo-ov { position: absolute; inset: 0; z-index: 30; display: flex; flex-direction: column; background: #061428; color: #FFF; padding-block-start: calc(54px + env(safe-area-inset-top, 0px)); padding-block-end: env(safe-area-inset-bottom, 0px); animation: photo-in .2s ease-out; }
+.photo-ov { position: absolute; inset: 0; z-index: 30; display: flex; flex-direction: column; background: #061428; color: #FFF; padding-block-start: calc(14px + env(safe-area-inset-top, 0px)); padding-block-end: env(safe-area-inset-bottom, 0px); animation: photo-in .2s ease-out; }
 .photo-ov[hidden] { display: none; }
 @keyframes photo-in { from { opacity: 0; } to { opacity: 1; } }
 @media (max-width: 899.98px) { .photo-ov { padding-block-start: env(safe-area-inset-top, 0px); } }
+body[data-mode="desktop"] .photo-ov { padding-block-start: 0; }   /* desktop has no status bar: the close button sits close to the top edge and scales with the screen height */
+body[data-mode="desktop"] .photo-ov__top { padding-block: 8px 4px; }
+body[data-mode="desktop"] .photo-ov__top .photo-ov__btn { width: 44px; height: 44px; }
+body[data-mode="desktop"] .photo-ov__count { font-size: 14px; line-height: 20px; }
+body[data-mode="desktop"] .photo-ov__slide img { max-height: min(100%, 75vh); object-fit: contain; }   /* natural size, never cropped, capped at 75% of the screen height */
 .photo-ov__top { flex: none; display: flex; justify-content: flex-end; padding: 4px 16px 8px; }   /* flex-end is the physical left in RTL; sits just under the safe area / status bar */
 .photo-ov__nav { flex: none; display: flex; align-items: center; justify-content: center; gap: 16px; padding: 12px 16px 20px; }
-.photo-ov__count { min-width: 72px; text-align: center; font-size: 16px; line-height: 24px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.photo-ov__count { min-width: 72px; text-align: center; font-size: 16px; line-height: 24px; font-weight: 400; font-variant-numeric: tabular-nums; }
 .photo-ov__btn { flex: none; width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: rgba(255,255,255,.14); color: #FFF; cursor: pointer; transition: opacity .15s ease, background-color .15s ease; }
 .photo-ov__btn igds-icon { width: 24px; height: 24px; color: #FFF; }
 .photo-ov__btn:disabled { opacity: .35; cursor: default; }
@@ -762,7 +816,7 @@ igds-segmented-control { display: block; }
 .photo-ov__stage { flex: 1; min-height: 0; overflow: hidden; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
 .photo-ov__track { height: 100%; display: flex; direction: rtl; transition: transform .3s cubic-bezier(.22, .8, .3, 1); will-change: transform; }
 .photo-ov__track.is-dragging { transition: none; }
-.photo-ov__slide { flex: 0 0 100%; min-width: 0; height: 100%; display: grid; place-items: center; padding: 0 8px; box-sizing: border-box; }
+.photo-ov__slide { flex: 0 0 100%; min-width: 0; height: 100%; display: flex; align-items: center; justify-content: center; padding: 0 8px; box-sizing: border-box; }
 .photo-ov__slide img { max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; border-radius: 12px; display: block; -webkit-user-drag: none; pointer-events: none; }
 @media (prefers-reduced-motion: reduce) { .photo-ov { animation: none; } .photo-ov__track { transition: none; } }
 .featured img { width: 100%; height: 208px; object-fit: cover; display: block; border-radius: var(--igds-ref-border-radius-l); }
@@ -783,6 +837,7 @@ igds-segmented-control { display: block; }
 .reasons__item + .reasons__item { border-block-start: var(--igds-base-border-width-default) solid var(--igds-base-color-border-divider-default); padding-block-start: var(--igds-ref-space-400); }
 .reasons__text { flex: 1; min-width: 0; font: var(--igds-base-type-body-medium); font-weight: var(--igds-ref-font-weight-regular); color: var(--igds-base-color-text-subtle-primary); }
 .reasons__item igds-badge { flex: none; }
+.meter__head igds-badge { --igds-light-badge-icon-size: 18px; --igds-light-badge-regular-height: 28px; --igds-ref-space-400: 8px; --igds-ref-space-300: 6px; --igds-ref-space-200: 4px; }
 .device .screen__body { scroll-padding-block-start: var(--igds-ref-space-500); }
 
 /* v21: tweaks to the למה זו התאמה section — badge 14 px text, 8 px label-to-bar gap. */
@@ -810,7 +865,7 @@ igds-segmented-control { display: block; }
 .res-hero__title { margin: 0; font: var(--igds-base-type-label); color: var(--igds-ref-israel-blue-100); }
 .res-hero__cmp dt { white-space: nowrap; }
 .res-hero__main { display: grid; gap: 10px; justify-items: start; }
-.res-hero__amount { font-size: 44px; line-height: 1.05; font-weight: 700; color: #fff; display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
+.res-hero__amount { font-size: 44px; line-height: 1.05; font-weight: 700; color: #fff; font-variant-numeric: tabular-nums; display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
 .res-hero__amount small { font-size: 24px; font-weight: 500; }
 .res-hero__pct { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 999px; background: var(--igds-base-color-background-success-with-border); color: var(--igds-base-color-text-dark-success); font: var(--igds-base-type-label); font-weight: 600; }
 .res-hero--neg .res-hero__pct { background: var(--igds-base-color-background-warning-with-border); color: var(--igds-base-color-text-dark-warning); }
@@ -819,13 +874,18 @@ igds-segmented-control { display: block; }
 .res-hero__cmp > div + div { border-inline-start: 1px solid rgba(255,255,255,.2); padding-inline-start: 16px; }
 .res-hero__cmp dt { font-size: 13px; line-height: 18px; color: var(--igds-ref-israel-blue-100); }
 .res-hero__cmp dd { margin: 0; font: var(--igds-base-type-body-medium); font-size: 18px; font-weight: 600; }
+.res-break__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.res-edit { display: inline-flex; align-items: center; justify-content: center; gap: 4px; box-sizing: border-box; height: 44px; min-height: 44px; min-width: 44px; margin: 0; padding: 0 16px; border: 1px solid var(--igds-base-color-text-link-primary-default, #0068F5); background: #FFF; cursor: pointer; font: var(--igds-base-type-body-medium); font-size: 16px; font-weight: 400; color: var(--igds-base-color-text-link-primary-default, #0068F5); border-radius: 8px; -webkit-tap-highlight-color: transparent; }   /* outlined like the calculator's reset button */
+.res-edit igds-icon { flex: none; color: inherit; }
+.res-edit:focus-visible { outline: var(--igds-base-border-width-focused, 2px) solid var(--igds-ref-israel-blue-500); outline-offset: 2px; }
 .res-break { background: var(--igds-base-color-background-neutral-default); box-shadow: 0 2px 8px 0 rgba(6, 77, 173, 0.10); border-radius: var(--igds-ref-border-radius-l); padding: 24px; display: grid; gap: 16px; }
 .res-break > h2 { margin: 0; }
 .res-grp { display: grid; gap: 0; min-width: 0; }
 .res-grp:not(:last-child) { padding-block-end: 24px; }
 .res-grp + .res-grp { border-block-start: 1px solid var(--igds-base-color-border-divider-default); padding-block-start: 16px; }
-.res-grp__h { margin: 0 0 8px; font-family: var(--igds-ref-font-family); font-size: 18px; line-height: 26px; font-weight: 600; color: var(--igds-base-color-text-subtle-primary); }   /* 8 + 8 row padding = 16px to the first item */
+.res-grp__h { margin: 0 0 8px; font-family: var(--igds-ref-font-family); font-size: 18px; line-height: 26px; font-weight: 400; color: var(--igds-base-color-text-subtle-primary); }   /* 8 + 8 row padding = 16px to the first item */
 .res-break > h2 { font-size: 20px; line-height: 28px; font-weight: 700; }   /* card title stays the top level above the 20px section headings */
+.res-break__head h2 { font-weight: 500; }
 .res-row { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding-block: 8px; }   /* 8px + 1px dashed + 8px ≈ 16–20px between text groups */
 .res-row + .res-row { border-block-start: 1px dashed var(--igds-base-color-border-divider-default); }
 .res-row__l { display: grid; gap: 2px; min-width: 0; font: var(--igds-base-type-body-medium); font-weight: 400; color: var(--igds-base-color-text-subtle-primary); }
@@ -878,6 +938,373 @@ h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus { outline: none; }
 
 /* short windows: the discovery card scrolls inside the phone so its action buttons stay visible */
 .deck { flex: 0 1 auto; min-height: 0; overflow-y: auto; }
+
+
+/* ============================================================ desktop version (map toggle: body[data-mode="desktop"]) */
+.mode-toggle { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; padding: 2px; margin: 0 var(--igds-ref-space-200) var(--igds-ref-space-300); border-radius: 10px; background: var(--igds-base-color-background-neutral-secondlevel); }
+.mode-toggle__btn { appearance: none; border: 0; background: none; cursor: pointer; min-height: 32px; border-radius: 8px; font: var(--igds-base-type-body-medium); font-size: 14px; color: var(--igds-base-color-text-subtle-secondary); }
+.mode-toggle__btn[aria-pressed="true"] { background: var(--igds-base-color-background-neutral-default); color: var(--igds-ref-israel-blue-900, #0C3058); box-shadow: 0 1px 3px rgba(6, 77, 173, .18); }
+.mode-toggle__btn:focus-visible { outline: var(--igds-base-border-width-focused) solid var(--igds-base-color-border-focused); outline-offset: 1px; }
+@media (min-width: 900px) {
+  body[data-mode="desktop"] .stage { grid-template-columns: 1fr 208px; align-items: start; gap: 24px; padding: 16px; }
+  body[data-mode="desktop"] .phone { display: block; grid-column: 1; zoom: 1; }
+  body[data-mode="desktop"] .map { grid-column: 2; }
+  body[data-mode="desktop"] .map [data-jump="push"] { display: none; }
+  body[data-mode="desktop"] .map__list li:has([data-jump="push"]) { display: none; }
+  body[data-mode="desktop"] .device { width: 100%; height: calc(100dvh - 32px); min-height: 640px; border: 0; border-radius: 16px; background: var(--igds-base-color-background-neutral-secondlevel); box-shadow: 0 0 0 1px rgba(6, 77, 173, .12), var(--igds-base-shadow-level-2); }
+  body[data-mode="desktop"] .sysbar, body[data-mode="desktop"] .home-ind, body[data-mode="desktop"] .phone__btn { display: none; }
+  body[data-mode="desktop"] .device > .screen { padding-block-start: 0; }
+  body[data-mode="desktop"] .device .screen__footer { padding-block-end: var(--igds-ref-space-500); }
+  body[data-mode="desktop"] .device > .screen > .screen__body:last-child { padding-block-end: var(--igds-ref-space-500); }
+  body[data-mode="desktop"] .device .tabbar { padding-block-end: var(--igds-ref-space-400); }
+  body[data-mode="desktop"] .device igds-toast-container { top: 16px; }
+}
+
+.c2-aside-cta { display: none; }
+@media (min-width: 900px) {
+  /* ---- offer details · desktop: hero banner, main column (right) + sticky summary card (left) ---- */
+  /* desktop: the contextual header (material name) docks above the tabs on scroll, full width, like mobile */
+  body[data-mode="desktop"] .device .c2-sticky { display: none; }   /* desktop docks a single slim row instead: material name + tabs + actions (see .c2-tabs.is-stuck) */
+  /* desktop: the mobile action bar is gone, but the floating "ask about the offer" button stays at the left, like mobile */
+  body[data-mode="desktop"] [data-screen="card2"] .screen__footer { position: absolute; inset-inline: 0; bottom: 0; height: 0; padding: 0; overflow: visible; pointer-events: none; z-index: 6; }
+  body[data-mode="desktop"] [data-screen="card2"] .screen__footer > :not(#ask-fab) { display: none; }
+  body[data-mode="desktop"] #ask-fab { inset-inline-end: 32px; inset-block-end: 24px; bottom: 24px; pointer-events: auto; }
+  body[data-mode="desktop"] .ask-d { display: none !important; }
+  body[data-mode="desktop"] .c2-bar { display: none !important; }   /* the docked action bar was removed: the floating ask button and the page actions are enough */
+  body[data-mode="desktop"] #card2-body { display: grid; grid-template-columns: minmax(0, 1fr) 392px; column-gap: 32px; align-content: start; box-sizing: border-box; padding: 0 max(96px, calc((100% - 960px) / 2)) 40px; background: var(--igds-base-color-background-neutral-secondlevel); }
+  body[data-mode="desktop"] #card2-body .gallery { grid-column: 1 / -1; height: 232px; border-radius: 20px; overflow: hidden; margin-block: 24px; }
+  body[data-mode="desktop"] #card2-body .gallery img { width: 100%; height: 100%; object-fit: cover; }
+  body[data-mode="desktop"] #card2-body .gallery__logos { inset-block-start: 20px; inset-inline-start: 24px; }
+  body[data-mode="desktop"] #card2-body .gallery__logos img { height: 40px; width: auto; object-fit: contain; }
+  body[data-mode="desktop"] #card2-body .detail { display: contents; }
+  body[data-mode="desktop"] #card2-body .detail > * { grid-column: 1; min-width: 0; margin-block: 0; }
+  body[data-mode="desktop"] #card2-body .detail > .stack { grid-row: 2; align-self: end; }
+  body[data-mode="desktop"] #card2-body .detail > .c2-tabs { grid-row: 3; position: sticky; top: var(--c2-hb, 56px); margin: 16px 0 16px; padding-inline: 0; background: var(--igds-base-color-background-neutral-secondlevel); }
+  body[data-mode="desktop"] #card2-body .detail > #c2-match { grid-column: 2; grid-row: 2 / span 7; align-self: start; position: sticky; top: 16px; margin-block-end: 0; }
+  body[data-mode="desktop"] #card2-body .detail > section, body[data-mode="desktop"] #card2-body .detail > .callout, body[data-mode="desktop"] #card2-body .detail > .c2-foot { margin-block-end: 16px; }
+  body[data-mode="desktop"] #card2-body .detail > .c2-foot { margin-block-start: 16px; }
+  body[data-mode="desktop"] #card2-body .detail > #c2-match { margin-block-end: 0; }
+  body[data-mode="desktop"] #card2-body .title { font-size: 32px; line-height: 40px; }
+  body[data-mode="desktop"] #card2-body .c2-aside-cta { display: grid; gap: 12px; margin-block-start: 8px; }
+  body[data-mode="desktop"] #card2-body .c2-aside-cta igds-button { width: 100%; display: block; }
+  body[data-mode="desktop"] #card2-body .c2-aside-cta igds-button::part(button) { width: 100%; }
+  body[data-mode="desktop"] .ask-d { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 20px; border-radius: 999px; border: 1.5px solid transparent; background: linear-gradient(135deg, #FFF 0%, color-mix(in srgb, var(--igds-base-color-background-brand-default) 8%, #FFF) 55%, var(--igds-ref-purple-100) 100%) padding-box, linear-gradient(135deg, color-mix(in srgb, var(--igds-base-color-background-brand-default) 55%, #FFF) 0%, var(--igds-ref-purple-300) 100%) border-box; color: #0C3058; font: inherit; font-size: 16px; font-weight: 500; cursor: pointer; }
+  body[data-mode="desktop"] .ask-d svg { color: var(--igds-ref-purple-600); }
+  body[data-mode="desktop"] .ask-d:focus-visible { outline: var(--igds-base-border-width-focused) solid var(--igds-base-color-border-focused); outline-offset: 2px; }
+}
+
+@keyframes welcome-dialog-in { from { opacity: 0; transform: translateY(12px) scale(.97); } to { opacity: 1; transform: none; } }
+@keyframes welcome-dialog-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(8px) scale(.98); } }
+@media (min-width: 900px) {
+  /* ---- welcome · desktop: centred dialog; no close button, the CTA is the only way forward ---- */
+  body[data-mode="desktop"] #m-welcome .welcome-ov__wrap { align-items: center; justify-content: center; padding: 24px; overflow: auto; }
+  body[data-mode="desktop"] #m-welcome .welcome-card { width: var(--desk-dialog-w); max-width: 100%; height: auto; min-height: 0; max-height: 100%; border-radius: 24px; box-shadow: 0 16px 48px 0 rgba(10, 35, 65, 0.28); animation: welcome-dialog-in 300ms cubic-bezier(.22, 1, .36, 1) both; }
+  body[data-mode="desktop"] #m-welcome.is-closing .welcome-card { animation: welcome-dialog-out 220ms ease-in both; }
+  body[data-mode="desktop"] #m-welcome .welcome-card__scroll { padding-block-start: 20px; }
+  body[data-mode="desktop"] #m-welcome .welcome-card__hero { width: 52%; min-height: 0; }
+  body[data-mode="desktop"] #m-welcome .welcome-card__actions { padding: 16px 28px 24px; }
+  body[data-mode="desktop"] #m-welcome .welcome-card__text { padding: 16px 28px 0; }
+  body[data-mode="desktop"] #m-welcome .welcome-card__body { font-size: var(--igds-ref-font-size-s); line-height: 24px; }
+  /* ---- the other screens (calculator, results, chat, supplier popup) · interim: readable centred column ---- */
+  body[data-mode="desktop"] [data-screen="calc"] .screen__body, body[data-mode="desktop"] [data-screen="results"] .screen__body { padding-inline: max(20px, calc((100% - 640px) / 2)); }
+  body[data-mode="desktop"] [data-screen="calc"] .screen__footer, body[data-mode="desktop"] [data-screen="results"] .screen__footer { padding-inline: max(20px, calc((100% - 640px) / 2)); }
+  body[data-mode="desktop"] [data-screen="calc"] .topbar, body[data-mode="desktop"] [data-screen="results"] .topbar { padding-inline: max(20px, calc((100% - 640px) / 2)); }
+  body[data-mode="desktop"] [data-screen="chat"] .chat__log, body[data-mode="desktop"] [data-screen="chat"] .chat__footer { padding-inline: max(20px, calc((100% - 720px) / 2)); }
+}
+
+@media (min-width: 900px) {
+  /* ---- email · desktop: a Gmail-style reading experience. Layer 1 = mail client (sidebar, search, toolbar, header, reply bar);
+         Layer 2 = the email itself (.gm-mail, max 960px, centred in the reading area). Mobile markup/styles are untouched. ---- */
+  body[data-mode="desktop"] .device { container: gmdev / inline-size; }
+  body[data-mode="desktop"] [data-screen="email"] .gm-cta igds-button { --igds-light-comp-button-size-medium: 44px; --igds-light-comp-button-size-medium-height: 44px; }
+  body[data-mode="desktop"] [data-screen="email"] { display: grid; grid-template-columns: 256px minmax(0, 1fr); grid-template-rows: 64px minmax(0, 1fr); background: #F6F8FC; }
+  body[data-mode="desktop"] [data-screen="email"] .gm-d { display: flex; }
+  body[data-mode="desktop"] [data-screen="email"] .gm-d-top { grid-column: 1 / -1; align-items: center; gap: 16px; padding: 8px 16px; }
+  body[data-mode="desktop"] [data-screen="email"] .gm-d-brand { display: flex; align-items: center; gap: 12px; width: 232px; color: #444746; }
+  body[data-mode="desktop"] [data-screen="email"] .gm-d-word { font-size: 22px; color: #5f6368; font-weight: 400; }
+  body[data-mode="desktop"] [data-screen="email"] .gm-d-search { flex: 1; max-width: 720px; height: 46px; display: flex; align-items: center; gap: 12px; padding-inline: 16px; border-radius: 24px; background: #E9EEF6; color: #444746; font-size: 16px; }
+  body[data-mode="desktop"] [data-screen="email"] .gm-d-profile { margin-inline-start: auto; }
+  body[data-mode="desktop"] [data-screen="email"] .gm-d-profile .gm-avatar { width: 32px; height: 32px; font-size: 14px; }
+  body[data-mode="desktop"] [data-screen="email"] .gm-d-side { grid-row: 2; flex-direction: column; align-items: flex-start; gap: 16px; padding: 4px 0 16px 24px; overflow: hidden; }
+  body[data-mode="desktop"] [data-screen="email"] .gm-d-compose { display: flex; align-items: center; gap: 12px; height: 48px; padding-inline: 20px 24px; margin-inline-start: 8px; border-radius: 16px; background: #C2E7FF; color: #001D35; font-size: 14px; font-weight: 500; }
+  body[data-mode="desktop"] [data-screen="email"] .gm-d-folders { list-style: none; margin: 0; padding: 0; width: 100%; }
+  body[data-mode="desktop"] [data-screen="email"] .gm-d-folders li { display: flex; align-items: center; gap: 16px; height: 32px; padding-inline: 20px 12px; border-radius: 0 16px 16px 0; border-radius: 16px; margin-inline-start: 8px; color: #1f1f1f; font-size: 14px; }
+  body[data-mode="desktop"] [data-screen="email"] .gm-d-folders li span { flex: 1; }
+  body[data-mode="desktop"] [data-screen="email"] .gm-d-folders li b { font-size: 12px; font-weight: 500; }
+  body[data-mode="desktop"] [data-screen="email"] .gm-d-folders li.is-active { background: #D3E3FD; font-weight: 700; }
+  body[data-mode="desktop"] [data-screen="email"] .gm-main { grid-row: 2; grid-column: 2; display: flex; flex-direction: column; min-height: 0; margin: 0 0 16px 16px; background: #fff; border-radius: 16px; overflow: hidden; }
+  body[data-mode="desktop"] [data-screen="email"] .gm-appbar { height: 48px; padding: 4px 16px; border-bottom: 1px solid #E8EAED; }
+  body[data-mode="desktop"] [data-screen="email"] .gm-scroll { padding-inline: 0; }
+  body[data-mode="desktop"] [data-screen="email"] .gm-subject { padding: 16px 24px 8px; }
+  body[data-mode="desktop"] [data-screen="email"] .gm-subject__text { font-size: 20px; line-height: 28px; }
+  body[data-mode="desktop"] [data-screen="email"] .gm-sender { padding: 8px 24px 16px; }
+  /* Layer 2 · the email */
+  body[data-mode="desktop"] [data-screen="email"] .gm-mail { width: 100%; max-width: 580px; margin-inline: auto; padding-inline: 24px; box-sizing: border-box; }
+  body[data-mode="desktop"] [data-screen="email"] .gm-logos { padding: 8px 0 0; gap: 16px; align-items: stretch; }
+  body[data-mode="desktop"] [data-screen="email"] .gm-logos__row { justify-content: space-between; gap: 32px; padding-block-end: 8px; }
+  body[data-mode="desktop"] [data-screen="email"] .gm-logos__row img { height: 40px; width: auto; }
+  body[data-mode="desktop"] [data-screen="email"] .gm-hairline { margin-inline: 0; }
+  body[data-mode="desktop"] [data-screen="email"] .gm-content { gap: 0; padding: 24px 0 24px; }
+  body[data-mode="desktop"] [data-screen="email"] .gm-hello { font-size: 15px; line-height: 24px; font-weight: 600; margin-block-end: 16px; }
+  body[data-mode="desktop"] [data-screen="email"] .gm-lead { gap: 12px; margin-block-end: 24px; }
+  body[data-mode="desktop"] [data-screen="email"] .gm-title { font-size: 22px; line-height: 32px; font-weight: 700; }
+  body[data-mode="desktop"] [data-screen="email"] .gm-title br { display: none; }   /* one line on desktop */
+  body[data-mode="desktop"] [data-screen="email"] .gm-text { font-size: 15px; line-height: 24px; }
+  body[data-mode="desktop"] [data-screen="email"] .gm-table { margin-block-end: 24px; }
+  body[data-mode="desktop"] [data-screen="email"] .gm-table th, body[data-mode="desktop"] [data-screen="email"] .gm-table td { padding: 10px 16px; }
+  body[data-mode="desktop"] [data-screen="email"] .gm-table tr > :first-child { width: 160px; }
+  body[data-mode="desktop"] [data-screen="email"] .gm-table thead th { height: 40px; padding-block: 8px; font-size: 14px; line-height: 20px; }
+  body[data-mode="desktop"] [data-screen="email"] .gm-table tbody th { font-size: 14px; line-height: 20px; }
+  body[data-mode="desktop"] [data-screen="email"] .gm-table tbody td { height: 48px; font-size: 15px; line-height: 22px; }
+  body[data-mode="desktop"] [data-screen="email"] .gm-cta { padding-block: 0 24px; justify-content: center; }   /* button centred in the email content */
+  body[data-mode="desktop"] [data-screen="email"] .gm-note { font-size: 14px; line-height: 22px; margin-block-end: 16px; }
+  body[data-mode="desktop"] [data-screen="email"] .gm-sign { font-size: 14px; line-height: 22px; }
+  body[data-mode="desktop"] [data-screen="email"] .gm-footer { margin-inline: 0; padding: 16px 20px; border-radius: 8px; margin-block-end: 24px; }
+  /* reply / forward: compact pills in the client, start-aligned like Gmail */
+  body[data-mode="desktop"] [data-screen="email"] .gm-bottom { justify-content: flex-end; gap: 12px; padding: 12px 24px 16px; border-top: 1px solid #E8EAED; }
+  body[data-mode="desktop"] [data-screen="email"] .gm-pill { flex: 0 0 auto; min-width: 0; padding: 8px 20px; font-size: 14px; }
+  /* tablet / narrow reading area: drop the client sidebar, tighten margins */
+  @container gmdev (max-width: 1000px) {
+    body[data-mode="desktop"] [data-screen="email"] { grid-template-columns: minmax(0, 1fr); }
+    body[data-mode="desktop"] [data-screen="email"] .gm-d-side { display: none; }
+    body[data-mode="desktop"] [data-screen="email"] .gm-main { grid-column: 1; margin: 0 8px 8px; }
+    body[data-mode="desktop"] [data-screen="email"] .gm-d-brand { width: auto; }
+  }
+}
+
+.offer-toggle { grid-template-columns: repeat(3, 1fr); }
+body:not([data-mode="desktop"]) .offer-toggle, .c2-bar { display: none; }
+@media (min-width: 900px) {
+body[data-mode="desktop"] .ask-d--bar, body[data-mode="desktop"][data-offer="a"] .ask-d, body[data-mode="desktop"][data-offer="b"] .ask-d { min-height: 44px; border: 0; background: none; padding: 0 16px; border-radius: 10px; }
+body[data-mode="desktop"] .ask-d--bar:hover, body[data-mode="desktop"][data-offer="a"] .ask-d:hover, body[data-mode="desktop"][data-offer="b"] .ask-d:hover { background: rgba(6, 77, 173, .06); }
+
+}
+
+.map__v, .map__list li:has([data-jump="card2f"]) { display: none; }
+body[data-mode="desktop"] .map__v { display: inline; }
+body[data-mode="desktop"] .map__list li:has([data-jump="card2"]) { display: none; }   /* offer layout A was removed on desktop */
+body[data-mode="desktop"] .map__list li:has([data-jump="card2f"]) { display: list-item; }
+
+/* desktop: when the tabs dock they bleed to the full width of the screen as a white bar, like mobile */
+body[data-mode="desktop"] #card2-body { overflow-x: hidden; }
+body[data-mode="desktop"] #card2-body .detail > .c2-tabs.is-stuck { background: none; border-block-end-color: transparent; box-shadow: none; }
+body[data-mode="desktop"] #card2-body .detail > .c2-tabs.is-stuck::before { content: ""; position: absolute; inset-block: 0; left: calc(-1 * var(--bl, 0px)); right: calc(-1 * var(--br, 0px)); z-index: -1; background: var(--igds-base-color-background-neutral-default); border-block-end: 1px solid #B5C7E2; box-shadow: 0 4px 12px 0 rgba(6, 77, 173, 0.15); pointer-events: none; }
+
+/* option B (desktop): provider-details + calculator buttons sit under the photo; the copy inside the match card is dropped */
+.c2-gcol { display: contents; }
+.c2-gcta { display: none; }
+
+/* desktop docked bar: ONE slim row, like Agoda: material name + tabs on the start side, supplier details + calculator pinned to the left edge of the grid */
+.c2-nav__title, .c2-nav__cta, .c2-nav__sub { display: none; }
+body[data-mode="desktop"] #card2-body .detail > .c2-tabs { top: var(--c2-hb, 0px); }
+body[data-mode="desktop"] #card2-body .detail > .c2-tabs.is-stuck { grid-column: 1 / -1; align-items: center; gap: 28px; }
+body[data-mode="desktop"] #card2-body .detail > .c2-tabs.is-stuck .c2-nav__title { display: block; max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-inline-end: 8px; font: var(--igds-base-type-body-regular); font-size: 16px; line-height: 24px; font-weight: 600; color: #0C3058; }
+body[data-mode="desktop"] #card2-body .detail > .c2-tabs.is-stuck .c2-nav__cta { display: flex; align-items: center; gap: 8px; margin-inline-start: auto; }
+body[data-mode="desktop"] #card2-body .c2-nav__cta igds-button { --igds-light-comp-button-size-medium: 36px; --igds-light-comp-button-size-medium-height: 36px; }
+
+/* ---- sticky header variants (desktop): A = compact two rows (default), B = single row with truly centred tabs ---- */
+body[data-mode="desktop"] { --hdr-h: 74px; }
+body[data-mode="desktop"] #card2-body .detail > .c2-tabs.is-stuck { height: 48px; }   /* layout height stays put so docking never shifts the page; the bar paints over the content below */
+
+/* A: row 1 = name (start) + actions (left edge); row 2 = tabs directly beneath the name */
+body[data-mode="desktop"] #card2-body .detail > .c2-tabs.is-stuck { display: grid; grid-template-columns: repeat(3, max-content) minmax(0, 1fr) max-content; grid-template-rows: 28px 32px; column-gap: 24px; row-gap: 8px; align-content: start; align-items: center; padding-block-start: 6px; }
+body[data-mode="desktop"] #card2-body .detail > .c2-tabs.is-stuck .c2-nav__title { grid-row: 1; grid-column: 1 / 5; max-width: none; margin: 0; font-size: 18px; line-height: 28px; font-weight: 700; }
+body[data-mode="desktop"] #card2-body .detail > .c2-tabs.is-stuck .c2-nav__cta { grid-row: 1 / 3; grid-column: 5; align-self: center; gap: 12px; margin: 0; }
+body[data-mode="desktop"] #card2-body .detail > .c2-tabs.is-stuck .c2-tab { grid-row: 2; height: 32px; padding-block: 2px 6px; font-size: 15px; line-height: 24px; }
+body[data-mode="desktop"] #card2-body .detail > .c2-tabs.is-stuck .c2-tabs__bar { bottom: auto; top: calc(var(--hdr-h) - 4px); }
+body[data-mode="desktop"] #card2-body .c2-nav__cta igds-button { --igds-light-comp-button-size-medium: 40px; --igds-light-comp-button-size-medium-height: 40px; }
+body[data-mode="desktop"] #card2-body .detail > .c2-tabs.is-stuck::before { bottom: calc(48px - var(--hdr-h)); }
+
+body[data-mode="desktop"] #card2-body .c2-tab { font-weight: 400; }   /* tabs: regular weight on desktop */
+body[data-mode="desktop"] #card2-body .c2-tab[aria-current="true"] { font-weight: 500; }   /* the active tab stays Medium, like mobile */
+
+/* ===== desktop · offer details · layout B refinement (grid 65/35, sticky media column, spacious match card, 2-col specs, full-width footer) ===== */
+@media (min-width: 900px) {
+  /* left column: image + actions, sticky below the docked header; same 3:2 ratio as the mobile photo (390 × 260) */
+  /* main column rhythm: 24px between cards */
+  /* matching summary: 3 × 2 grid, 12px gaps, roomy items */
+  /* technical specifications: single column, one parameter per row (5 shown + "show more", as on mobile) */
+  /* footer: full width of the content container (both columns); logos on the right edge, copyright on the left edge */
+}
+/* desktop chat button: always expanded, fixed bottom-left, 24px from the edges */
+body[data-mode="desktop"] #ask-fab.is-compact { padding: 0 20px; gap: 4px; }
+body[data-mode="desktop"] #ask-fab.is-compact .ask-fab__label { max-width: none; opacity: 1; }
+body[data-mode="desktop"] #ask-fab { inset-inline-end: 24px; inset-block-end: 24px; bottom: 24px; }
+
+.c2-bcta { display: none; }
+@media (min-width: 900px) {
+  /* card widths (Option B): all cards up to 580px, start-aligned */
+  /* title block, tab row and the docked header content share the 580px column */
+  /* header actions follow the docked header itself (.is-stuck): they appear and disappear with it */
+}
+
+/* ===== desktop chat = compact floating popup anchored above the "ask" button (non-modal; mobile chat untouched) ===== */
+@keyframes chat-pop-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes chat-scrim-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes chat-scrim-out { from { opacity: 1; } to { opacity: 0; } }
+.chat-scrim { display: none; }
+@keyframes chat-pop-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(8px); } }
+@media (min-width: 900px) {
+  body[data-mode="desktop"] .screen[data-screen="chat"].is-popup { inset: auto; inset-inline-end: 24px; bottom: 24px; z-index: 30; box-sizing: border-box; width: min(400px, calc(100% - 48px)); width: min(380px, calc(100% - 48px)); height: 620px; max-height: min(calc(100dvh - 48px), calc(100% - 48px)); border: 1px solid var(--igds-base-color-border-divider-default); border-radius: 18px; overflow: hidden; box-shadow: 0 12px 40px rgba(12, 48, 88, .18), 0 2px 8px rgba(12, 48, 88, .08); animation: chat-pop-in .18s cubic-bezier(.2, 0, 0, 1) both; --chat-fh: 50px; --chat-fp: 13px 16px 13px 52px; }
+  body[data-mode="desktop"] .chat-scrim:not([hidden]) { display: block; position: absolute; inset: 0; z-index: 29; background: rgba(15, 30, 55, .35); -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px); cursor: default; animation: chat-scrim-in .18s ease-out both; }
+  body[data-mode="desktop"] .chat-scrim.is-out { animation: chat-scrim-out .15s ease-in both; }
+  body[data-mode="desktop"][data-chat-open]:not([data-map-min]) .map { opacity: .45; transition: opacity .18s; }
+  body[data-mode="desktop"][data-chat-open] #ask-fab { visibility: hidden; opacity: 0; pointer-events: none; animation: none; }   /* the popup replaces the trigger while it is open */
+  body[data-mode="desktop"] .screen[data-screen="chat"].is-popup.is-closing { animation: chat-pop-out .15s ease-in both; pointer-events: none; }
+  /* header: compact, title + subtitle on the right, close on the left */
+  body[data-mode="desktop"] .is-popup .chat__header { padding: 0; }
+  body[data-mode="desktop"] .is-popup .chat__bar { grid-template-columns: minmax(0, 1fr) 36px; align-items: center; column-gap: 8px; box-sizing: border-box; min-height: 68px; padding: 12px 18px; }
+  body[data-mode="desktop"] .is-popup .chat__bar-gap { display: none; }
+  body[data-mode="desktop"] .is-popup .chat__head { text-align: start; justify-items: start; gap: 2px; min-width: 0; }
+  body[data-mode="desktop"] .is-popup .chat__title { font-size: 17px; line-height: 24px; }
+  body[data-mode="desktop"] .is-popup .chat__sub { font-size: 13px; line-height: 20px; }
+  body[data-mode="desktop"] .is-popup .chat__close { width: 36px; height: 36px; border-radius: 10px; justify-self: end; margin-inline-end: -11px; }   /* the X glyph sits 11px inside its 36px box: pull the box out so the glyph is as far from the left edge as the title is from the right */
+  /* conversation: the only scrolling area */
+  body[data-mode="desktop"] .is-popup .chat__log { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 16px 18px; gap: 12px; }
+  body[data-mode="desktop"] .is-popup .chat__msg { max-width: 88%; padding: 10px 14px; border-radius: 16px; font-size: 15px; line-height: 22px; }
+  body[data-mode="desktop"] .is-popup .chat__msg--user { padding: 10px 14px; border-end-start-radius: 4px; }
+  body[data-mode="desktop"] .is-popup .chat__msg--bot { border-end-end-radius: 4px; }
+  body[data-mode="desktop"] .is-popup .chat__msg--typing { font-size: 14px; line-height: 20px; }
+  body[data-mode="desktop"] .is-popup .chat__chips { flex-direction: row; flex-wrap: wrap; gap: 8px; }
+  body[data-mode="desktop"] .is-popup .chat__chip { min-height: 36px; padding: 6px 12px; font-size: 14px; line-height: 20px; text-align: start; }
+  /* composer + disclaimer: fixed at the bottom */
+  body[data-mode="desktop"] .is-popup .chat__footer, body[data-mode="desktop"] .device .is-popup .chat__footer { flex: none; padding: 8px 18px 14px; }
+  body[data-mode="desktop"] .is-popup .chat__composer .chat__send { width: 38px; height: 38px; min-width: 38px; inset-inline-end: 6px; bottom: 6px; border-radius: 12px; --igds-light-comp-button-border-radius: 12px; --igds-light-comp-button-size-large: 38px; --igds-light-comp-button-size-large-height: 38px; }
+  body[data-mode="desktop"] .is-popup .chat__composer .chat__send igds-icon { translate: 3px 0; }   /* the DS button padding sits the arrow 3px left of centre */
+  body[data-mode="desktop"] .is-popup .chat__disclaimer { margin-block-start: 8px; font-size: 11px; line-height: 16px; color: var(--igds-base-color-text-subtle-secondary); }
+}
+/* the collapsed screen-map pill sits in the same corner: it steps aside while the chat is open */
+body[data-mode="desktop"][data-map-min][data-chat-open] .map { visibility: hidden; opacity: 0; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { body[data-mode="desktop"] .screen[data-screen="chat"].is-popup, body[data-mode="desktop"] .screen[data-screen="chat"].is-popup.is-closing, body[data-mode="desktop"] .chat-scrim, body[data-mode="desktop"] .chat-scrim.is-out { animation: none; } }
+
+/* ===== desktop calculator: compact centred card, two-column form, calculate button inside the card (mobile keeps the sticky bar) ===== */
+@media (min-width: 900px) {
+  body[data-mode="desktop"] [data-screen="calc"] .screen__body, body[data-mode="desktop"] [data-screen="calc"] .topbar { padding-inline: max(20px, calc((100% - 480px) / 2)); }
+  body[data-mode="desktop"] [data-screen="calc"] .screen__body { gap: 20px; padding-block-end: 40px; }
+  body[data-mode="desktop"] [data-screen="calc"] .screen__footer { display: none; }
+  body[data-mode="desktop"] #calc-form { --calc-vfs: 16px; --calc-fh: 48px; box-sizing: border-box; padding: 32px 40px; gap: 24px; }
+  body[data-mode="desktop"] #calc-form .heading-row .subtitle { font-size: 20px; line-height: 28px; font-weight: 500; }
+  body[data-mode="desktop"] #calc-form .assumptions igds-spinbox { width: 170px; justify-self: start; }
+  body[data-mode="desktop"] #calc-form [data-action="calc-reset"] { --igds-light-comp-button-size-small: 44px; --igds-light-comp-button-size-small-height: 44px; --igds-light-comp-button-size-small-font-size: 16px; }
+  body[data-mode="desktop"] .screen[data-screen="calc"] { overflow-y: auto; }   /* the "to offer details" bar scrolls away with the content (not pinned) */
+  body[data-mode="desktop"] .screen[data-screen="calc"] .topbar { flex: none; }
+  body[data-mode="desktop"] .screen[data-screen="calc"] .screen__body { flex: none; overflow: visible; }
+  body[data-mode="desktop"] #calc-form .assumptions { grid-template-columns: minmax(0, 1fr); gap: 24px 24px; align-items: start; }
+  body[data-mode="desktop"] #calc-form .calc-cta-inline { display: flex; margin-block-start: 8px; width: 100%; --igds-light-comp-button-size-large: 48px; --igds-light-comp-button-size-large-height: 48px; }   /* 24 gap + 8 = 32px above the button; one grid column wide */
+}
+
+/* shared desktop dialog width: average of the welcome popup (380px) and the supplier modal (440px) */
+body[data-mode="desktop"] { --desk-dialog-w: min(410px, calc(100vw - 32px)); }
+/* ===== desktop supplier-details modal: compact 410px dialog, header + actions pinned, only the details scroll (mobile sheet untouched) ===== */
+.contact-pop__body { display: contents; }
+@media (min-width: 900px) {
+  body[data-mode="desktop"] #m-contact .contact-wrap { padding: 16px; overflow: hidden; }
+  body[data-mode="desktop"] #m-contact .contact-pop { display: flex; flex-direction: column; width: var(--desk-dialog-w); min-width: 0; max-width: 100%; max-height: min(calc(100dvh - 32px), 100%); padding: 20px 24px 24px; overflow: hidden; }
+  body[data-mode="desktop"] #m-contact .contact-pop__head { flex: none; position: static; min-height: 40px; margin-block-end: 16px; }
+  body[data-mode="desktop"] #m-contact .contact-pop__close { width: 40px; height: 40px; margin-inline-end: -8px; }
+  body[data-mode="desktop"] #m-contact .contact-pop__body { display: block; flex: 1 1 auto; min-height: 0; padding-block-end: 4px; overflow-y: auto; overscroll-behavior: contain; }
+  body[data-mode="desktop"] #m-contact .contact-pop__supplier { padding: 12px 16px; }
+  body[data-mode="desktop"] #m-contact .contact-list { margin-block-start: 16px; }
+  body[data-mode="desktop"] #m-contact .contact-list li + li { margin-block-start: 8px; padding-block-start: 8px; border-block-start-color: color-mix(in srgb, var(--igds-base-color-border-divider-default) 55%, transparent); }
+  body[data-mode="desktop"] #m-contact .contact-pop__actions { flex: none; grid-template-columns: 1fr 1fr; gap: 12px; margin-block-start: 20px; }
+  body[data-mode="desktop"] #m-contact .contact-pop__btn { min-width: 0; --igds-light-comp-button-size-large: 48px; --igds-light-comp-button-size-large-height: 48px; }
+}
+
+/* ===== calculator results: mobile keeps the single column + sticky bar ===== */
+.res-layout, .res-main { display: contents; }
+.res-cta-inline { display: none; }
+/* ===== desktop results: same content as mobile, laid out as one centred column; the cost-breakdown groups sit side by side ===== */
+@media (min-width: 900px) {
+  body[data-mode="desktop"] [data-screen="results"] .screen__body, body[data-mode="desktop"] [data-screen="results"] .topbar { padding-inline: max(24px, calc((100% - 480px) / 2)); }
+  body[data-mode="desktop"] [data-screen="results"] .screen__body { gap: 16px; padding-block-end: 48px; }
+  body[data-mode="desktop"] [data-screen="results"] .screen__footer { display: none; }
+  body[data-mode="desktop"] .screen[data-screen="results"] { overflow-y: auto; }   /* the "to offer details" bar scrolls away with the content (not pinned) */
+  body[data-mode="desktop"] .screen[data-screen="results"] .topbar { flex: none; }
+  body[data-mode="desktop"] .screen[data-screen="results"] .screen__body { flex: none; overflow: visible; }
+  body[data-mode="desktop"] [data-screen="results"] .title { font-size: 30px; line-height: 38px; }
+  body[data-mode="desktop"] [data-screen="results"] .res-disclaimer { margin: -8px 0 8px; white-space: normal; font-size: 16px; }
+  body[data-mode="desktop"] .res-layout { display: block; }
+  body[data-mode="desktop"] .res-main { display: grid; gap: 24px; min-width: 0; }
+  /* savings card: amount + badge on one line, comparison below a divider */
+  body[data-mode="desktop"] .res-hero { padding: 24px 28px; gap: 16px; }
+  body[data-mode="desktop"] .res-hero__main { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }   /* RTL: flex-start is the right edge; the tag sits under the amount, pinned to its right side */
+  body[data-mode="desktop"] .res-hero__amount { font-size: 48px; }
+  body[data-mode="desktop"] .res-hero__cmp dt { font-size: 14px; line-height: 20px; }
+  body[data-mode="desktop"] .res-hero__cmp dd { font-size: 20px; }
+  /* cost breakdown: current state | proposed alternative, side by side */
+  body[data-mode="desktop"] .res-break { gap: 12px; }
+  body[data-mode="desktop"] .res-break > h2, body[data-mode="desktop"] .res-break__head h2 { font-size: 22px; line-height: 30px; }
+  body[data-mode="desktop"] .res-break__head h2 { font-weight: 500; }
+  /* cost breakdown: one column, groups stacked like mobile */
+
+
+  body[data-mode="desktop"] .res-grp__h { font-size: 18px; margin-block-end: 4px; }
+  body[data-mode="desktop"] .res-row { padding-block: 10px; }
+  body[data-mode="desktop"] .res-row--total { margin-block-start: 8px; padding: 16px; }
+  body[data-mode="desktop"] .res-row__l { font-size: 16px; }
+  body[data-mode="desktop"] .res-row__f { font-size: 14px; }
+  body[data-mode="desktop"] .res-cta-inline { display: flex; width: 100%; margin-block-start: 12px; --igds-light-comp-button-size-large: 48px; --igds-light-comp-button-size-large-height: 48px; }   /* inside the cost-breakdown card, full card width */
+}
+
+
+.nav-offer__ico { flex: none; display: block; }
+}
+}
+}
+}
+
+@media (min-width: 900px) {
+}
+
+/* ===== Option F = Option A rules + 65/35 columns, blue match card kept, compact white sticky card on scroll, no actions in the sticky header, softer progress bars ===== */
+body[data-mode="desktop"][data-offer="f"] #card2-body { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; padding-inline: max(96px, calc((100% - 1040px) / 2)); }
+body[data-mode="desktop"][data-offer="f"] #card2-body .gallery { height: clamp(240px, 42vh, 440px); border-radius: 16px; margin-block: 24px 20px; }
+body[data-mode="desktop"][data-offer="f"] #card2-body .detail > * { grid-column: 1 / span 8; }
+body[data-mode="desktop"][data-offer="f"] #card2-body .detail > #c2-match { grid-column: 9 / span 4; grid-row: 2 / span 8; top: calc(var(--c2-hb, 0px) + 63px); max-height: calc(100dvh - var(--c2-hb, 0px) - 95px); overflow-y: auto; padding: 20px; gap: 12px; border-radius: 16px; }
+body[data-mode="desktop"][data-offer="f"] #card2-body .title { font-size: 28px; line-height: 36px; }
+body[data-mode="desktop"][data-offer="f"] #card2-body .detail > .c2-tabs { margin-block: 12px 16px; }
+body[data-mode="desktop"][data-offer="f"] #card2-body .panel:not(#c2-match) { padding: 24px; gap: 16px; }
+body[data-mode="desktop"][data-offer="f"] #card2-body .subtitle { font-size: 20px; line-height: 28px; }
+body[data-mode="desktop"][data-offer="f"] #card2-body .meters { gap: 20px; }
+body[data-mode="desktop"][data-offer="f"] #card2-body .meter { gap: 10px; }
+body[data-mode="desktop"][data-offer="f"] #c2-match .match-card__title { margin-block-end: 8px; gap: 16px; }
+body[data-mode="desktop"][data-offer="f"] #c2-match .match-head { gap: 16px; }
+body[data-mode="desktop"][data-offer="f"] #c2-match .ring--lg { width: 88px; height: 88px; }
+body[data-mode="desktop"][data-offer="f"] #c2-match #c2-ring-n { font-size: 28px; line-height: 32px; font-weight: 700; }
+body[data-mode="desktop"][data-offer="f"] #c2-match .match-text__h { font-size: 16px; line-height: 24px; white-space: normal; }
+@media (max-height: 800px) {
+  body[data-mode="desktop"][data-offer="f"] #card2-body .gallery { margin-block: 20px 16px; }
+  body[data-mode="desktop"][data-offer="f"] #card2-body .detail > #c2-match { padding: 16px; gap: 8px; }
+  body[data-mode="desktop"][data-offer="f"] #c2-match .ring--lg { width: 72px; height: 72px; }
+  body[data-mode="desktop"][data-offer="f"] #c2-match #c2-ring-n { font-size: 22px; line-height: 28px; }
+  body[data-mode="desktop"][data-offer="f"] #c2-match .fact { padding-block: 6px; padding-inline: 22px 12px; }
+  body[data-mode="desktop"][data-offer="f"] .c2-aside-cta { padding-block-start: 12px; margin-block-start: 4px; }
+}
+body[data-mode="desktop"][data-offer="f"] #card2-body .c2-aside-cta { gap: 8px; margin-block-start: 8px; padding-block-start: 16px; border-block-start: 1px solid rgba(15, 47, 84, .16); }
+body[data-mode="desktop"][data-offer="f"] .c2-aside-cta igds-button { --igds-light-comp-button-size-large: 44px; --igds-light-comp-button-size-large-height: 44px; }
+body[data-mode="desktop"][data-offer="f"] #card2-body .detail > #c2-match { top: calc(var(--hdr-h) + 16px); max-height: calc(100dvh - var(--hdr-h) - 48px); }
+@media (max-width: 1350px) { body[data-mode="desktop"][data-offer="f"] #c2-match .facts { grid-template-columns: 1fr; } }   /* narrow sidebar: facts stack so values never collide with their labels */
+body[data-mode="desktop"][data-offer="f"] #card2-body { grid-template-columns: minmax(0, 590px) 347px; column-gap: 40px; justify-content: center; padding-inline: max(56px, calc((100% - 977px) / 2)); }
+body[data-mode="desktop"][data-offer="f"] #card2-body .detail > * { grid-column: 1; }
+body[data-mode="desktop"][data-offer="f"] #card2-body .detail > .stack, body[data-mode="desktop"][data-offer="f"] #card2-body .detail > .c2-tabs { grid-column: 1 / -1; }
+body[data-mode="desktop"][data-offer="f"] #card2-body .detail > .c2-foot { grid-column: 1 / -1; }
+body[data-mode="desktop"][data-offer="f"] #card2-body .detail > .c2-tabs { margin-block: 16px 28px; }
+body[data-mode="desktop"][data-offer="f"] #card2-body .detail > #c2-match { grid-column: 1; grid-row: 4; position: static; top: auto; max-height: none; overflow: visible; padding: 24px; gap: 14px; margin-block-end: 16px; }
+body[data-mode="desktop"][data-offer="f"] #c2-match .c2-aside-cta { display: none !important; }
+body[data-mode="desktop"][data-offer="f"] #c2-match .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+body[data-mode="desktop"][data-offer="f"] #c2-match .fact { box-sizing: border-box; min-height: 64px; padding-block: 10px; padding-inline: 30px 20px; align-content: center; gap: 4px; }
+body[data-mode="desktop"][data-offer="f"] #card2-body .panel:not(#c2-match) { padding: 28px; gap: 18px; }
+body[data-mode="desktop"][data-offer="f"] #c2-why-section .meters { gap: 24px; }
+body[data-mode="desktop"][data-offer="f"] #card2-body .c2-nav__cta, body[data-mode="desktop"][data-offer="f"] #card2-body .detail > .c2-tabs.is-stuck .c2-nav__cta { display: none !important; }
+body[data-mode="desktop"][data-offer="f"] .c2-bar { display: none !important; }
+body[data-mode="desktop"][data-offer="f"] #card2-body > #c2f-card { display: grid; grid-column: 2; grid-row: 4 / span 6; align-self: start; position: sticky; top: calc(var(--hdr-h) + 16px); z-index: 5; box-sizing: border-box; gap: 0; padding: 24px; background: #fff; border-radius: 16px; box-shadow: 0 2px 8px rgba(6, 77, 173, .10); }
+body[data-mode="desktop"][data-offer="f"] .c2f-title { margin: 0 0 8px; font-size: 18px; line-height: 26px; font-weight: 500; color: #0F2F54; }
+body[data-mode="desktop"][data-offer="f"] .c2f-text { margin: 0 0 24px; font-size: 16px; line-height: 24px; font-weight: 400; color: #3D5470; }
+body[data-mode="desktop"][data-offer="f"] .c2f-actions { display: grid; gap: 12px; margin: 0; }
+body[data-mode="desktop"][data-offer="f"] .c2f-actions igds-button { width: 100%; display: block; --igds-light-comp-button-size-large: 44px; --igds-light-comp-button-size-large-height: 44px; }
+body[data-mode="desktop"][data-offer="f"] .c2f-actions igds-button::part(button) { width: 100%; }
+#c2f-card { display: none; }
+
 
 </style>
       </head>
@@ -932,6 +1359,24 @@ h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus { outline: none; }
     <!-- M1a · מייל Gmail (Figma "1 · מייל Gmail", node 152:13705): the email opened from the notification.
          Gmail chrome follows the phone's mail app (rows laid out physically, as in Figma); the email body is the service's own message. -->
     <section class="screen gm" data-screen="email" hidden aria-labelledby="em-h">
+      <div class="gm-d gm-d-top" aria-hidden="true">
+        <span class="gm-d-brand"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span class="gm-d-word">Gmail</span></span>
+        <span class="gm-d-search"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><span>חיפוש באימייל</span></span>
+        <span class="gm-d-profile"><span class="gm-avatar">כ</span></span>
+      </div>
+      <nav class="gm-d gm-d-side" aria-hidden="true">
+        <span class="gm-d-compose"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="m14 7 3 3"/></svg><span>אימייל חדש</span></span>
+        <ul class="gm-d-folders">
+          <li class="is-active"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 14h4l1.5 2.5h5L16 14h4"/></svg><span>דואר נכנס</span><b>582</b></li>
+          <li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 4 2.4 5 5.4.7-4 3.8 1 5.4L12 16.3 7.2 18.9l1-5.4-4-3.8 5.4-.7z"/></svg><span>מסומן בכוכב</span></li>
+          <li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8"/><path d="M12 8v4.5l3 1.5"/></svg><span>לטיפול בהמשך</span></li>
+          <li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12 20 4l-4 16-4-6.5z"/></svg><span>נשלח</span></li>
+          <li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 3.5h7l4 4V20.5H7z"/><path d="M14 3.5V8h4"/></svg><span>טיוטות</span><b>3</b></li>
+          <li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 8h12l1 12H5z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg><span>רכישות</span><b>82</b></li>
+          <li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m7 10 5 5 5-5"/></svg><span>עוד</span></li>
+        </ul>
+      </nav>
+      <div class="gm-main">
       <div class="gm-appbar" dir="ltr">
         <div class="gm-appbar__actions" aria-hidden="true"><img class="gm-ic" src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiB2aWV3Qm94PSIwIDAgMjQgMjQiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxnIGlkPSJGcmFtZSI+CjxwYXRoIGlkPSJWZWN0b3IiIGQ9Ik00IDRIMjBDMjAuNTUyMyA0IDIxIDQuNDQ3NzIgMjEgNVY3QzIxIDcuNTUyMjggMjAuNTUyMyA4IDIwIDhINEMzLjQ0NzcyIDggMyA3LjU1MjI4IDMgN1Y1QzMgNC40NDc3MiAzLjQ0NzcyIDQgNCA0WiIgc3Ryb2tlLXdpZHRoPSIxLjgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlPSIjMUYxRjFGIi8+CjxwYXRoIGlkPSJWZWN0b3JfMiIgZD0iTTUgOFYxOUM1IDE5LjI2NTIgNS4xMDUzNiAxOS41MTk2IDUuMjkyODkgMTkuNzA3MUM1LjQ4MDQzIDE5Ljg5NDYgNS43MzQ3OCAyMCA2IDIwSDE4QzE4LjI2NTIgMjAgMTguNTE5NiAxOS44OTQ2IDE4LjcwNzEgMTkuNzA3MUMxOC44OTQ2IDE5LjUxOTYgMTkgMTkuMjY1MiAxOSAxOVY4TTEwIDEySDE0IiBzdHJva2Utd2lkdGg9IjEuOCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBzdHJva2U9IiMxRjFGMUYiLz4KPC9nPgo8L3N2Zz4K" width="24" height="24" alt=""><img class="gm-ic" src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiB2aWV3Qm94PSIwIDAgMjQgMjQiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxnIGlkPSJGcmFtZSI+CjxwYXRoIGlkPSJWZWN0b3IiIGQ9Ik00IDdIMjBNMTAgMTFWMTdNMTQgMTFWMTdNNiA3TDcgMTlDNyAxOS4yNjUyIDcuMTA1MzYgMTkuNTE5NiA3LjI5Mjg5IDE5LjcwNzFDNy40ODA0MyAxOS44OTQ2IDcuNzM0NzggMjAgOCAyMEgxNkMxNi4yNjUyIDIwIDE2LjUxOTYgMTkuODk0NiAxNi43MDcxIDE5LjcwNzFDMTYuODk0NiAxOS41MTk2IDE3IDE5LjI2NTIgMTcgMTlMMTggN005IDdWNEgxNVY3IiBzdHJva2Utd2lkdGg9IjEuOCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBzdHJva2U9IiMxRjFGMUYiLz4KPC9nPgo8L3N2Zz4K" width="24" height="24" alt=""><img class="gm-ic" src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiB2aWV3Qm94PSIwIDAgMjQgMjQiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxnIGlkPSJGcmFtZSI+CjxwYXRoIGlkPSJWZWN0b3IiIGQ9Ik01IDVIMTlDMjAuMTA0NiA1IDIxIDUuODk1NDMgMjEgN1YxN0MyMSAxOC4xMDQ2IDIwLjEwNDYgMTkgMTkgMTlINUMzLjg5NTQzIDE5IDMgMTguMTA0NiAzIDE3VjdDMyA1Ljg5NTQzIDMuODk1NDMgNSA1IDVaIiBzdHJva2Utd2lkdGg9IjEuOCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBzdHJva2U9IiMxRjFGMUYiLz4KPHBhdGggaWQ9IlZlY3Rvcl8yIiBkPSJNMyA3TDEyIDEzTDIxIDciIHN0cm9rZS13aWR0aD0iMS44IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIHN0cm9rZT0iIzFGMUYxRiIvPgo8L2c+Cjwvc3ZnPgo=" width="24" height="24" alt=""><img class="gm-ic" src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiB2aWV3Qm94PSIwIDAgMjQgMjQiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxnIGlkPSJGcmFtZSI+CjxwYXRoIGlkPSJWZWN0b3IiIGQ9Ik0xMiA2LjJDMTIuNjYyNyA2LjIgMTMuMiA1LjY2Mjc0IDEzLjIgNUMxMy4yIDQuMzM3MjYgMTIuNjYyNyAzLjggMTIgMy44QzExLjMzNzMgMy44IDEwLjggNC4zMzcyNiAxMC44IDVDMTAuOCA1LjY2Mjc0IDExLjMzNzMgNi4yIDEyIDYuMloiIGZpbGw9IiMxRjFGMUYiIHN0cm9rZS13aWR0aD0iMS44IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIHN0cm9rZT0iIzFGMUYxRiIvPgo8cGF0aCBpZD0iVmVjdG9yXzIiIGQ9Ik0xMiAxMy4yQzEyLjY2MjcgMTMuMiAxMy4yIDEyLjY2MjcgMTMuMiAxMkMxMy4yIDExLjMzNzMgMTIuNjYyNyAxMC44IDEyIDEwLjhDMTEuMzM3MyAxMC44IDEwLjggMTEuMzM3MyAxMC44IDEyQzEwLjggMTIuNjYyNyAxMS4zMzczIDEzLjIgMTIgMTMuMloiIGZpbGw9IiMxRjFGMUYiIHN0cm9rZS13aWR0aD0iMS44IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIHN0cm9rZT0iIzFGMUYxRiIvPgo8cGF0aCBpZD0iVmVjdG9yXzMiIGQ9Ik0xMiAyMC4yQzEyLjY2MjcgMjAuMiAxMy4yIDE5LjY2MjcgMTMuMiAxOUMxMy4yIDE4LjMzNzMgMTIuNjYyNyAxNy44IDEyIDE3LjhDMTEuMzM3MyAxNy44IDEwLjggMTguMzM3MyAxMC44IDE5QzEwLjggMTkuNjYyNyAxMS4zMzczIDIwLjIgMTIgMjAuMloiIGZpbGw9IiMxRjFGMUYiIHN0cm9rZS13aWR0aD0iMS44IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIHN0cm9rZT0iIzFGMUYxRiIvPgo8L2c+Cjwvc3ZnPgo=" width="24" height="24" alt=""></div>
         <button type="button" class="gm-iconbtn" data-action="back" aria-label="חזרה למסך הנעילה"><img class="gm-ic" src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiB2aWV3Qm94PSIwIDAgMjQgMjQiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxnIGlkPSJpY29uL2JhY2siPgo8cGF0aCBpZD0iVmVjdG9yIiBkPSJNNSAxMkgxOU0xMyAxOEwxOSAxMkwxMyA2IiBzdHJva2Utd2lkdGg9IjEuOCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBzdHJva2U9IiMxRjFGMUYiLz4KPC9nPgo8L3N2Zz4K" width="24" height="24" alt=""></button>
@@ -988,6 +1433,7 @@ h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus { outline: none; }
         <span class="gm-pill"><span dir="rtl">העבר</span><img class="gm-ic" src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjIwIiBoZWlnaHQ9IjIwIiB2aWV3Qm94PSIwIDAgMjAgMjAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxnIGlkPSJGcmFtZSI+CjxwYXRoIGlkPSJWZWN0b3IiIGQ9Ik0xNi42NjY3IDE1VjEyLjVDMTYuNjY2NyAxMS4zOTQ5IDE2LjIyNzcgMTAuMzM1MSAxNS40NDYzIDkuNTUzNzJDMTQuNjY0OSA4Ljc3MjMyIDEzLjYwNTEgOC4zMzMzMyAxMi41IDguMzMzMzNIMy4zMzMzM003LjUgMTIuNUwzLjMzMzMzIDguMzMzMzNMNy41IDQuMTY2NjciIHN0cm9rZS13aWR0aD0iMS44IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIHN0cm9rZT0iIzFGMUYxRiIvPgo8L2c+Cjwvc3ZnPgo=" width="20" height="20" alt=""></span>
         <span class="gm-pill"><span dir="rtl">השב</span><img class="gm-ic" src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjIwIiBoZWlnaHQ9IjIwIiB2aWV3Qm94PSIwIDAgMjAgMjAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxnIGlkPSJGcmFtZSI+CjxwYXRoIGlkPSJWZWN0b3IiIGQ9Ik0zLjMzMzMzIDE1VjEyLjVDMy4zMzMzMyAxMS4zOTQ5IDMuNzcyMzIgMTAuMzM1MSA0LjU1MzcyIDkuNTUzNzJDNS4zMzUxMiA4Ljc3MjMyIDYuMzk0OTMgOC4zMzMzMyA3LjUgOC4zMzMzM0gxNi42NjY3TTEyLjUgMTIuNUwxNi42NjY3IDguMzMzMzNMMTIuNSA0LjE2NjY3IiBzdHJva2Utd2lkdGg9IjEuOCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBzdHJva2U9IiMxRjFGMUYiLz4KPC9nPgo8L3N2Zz4K" width="20" height="20" alt=""></span>
       </div>
+      </div>
     </section>
 
     <!-- M2 · כרטיסייה משופרת -->
@@ -999,18 +1445,19 @@ h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus { outline: none; }
       <div class="screen__body screen__body--flush" id="card2-body"></div>
       <div class="screen__footer screen__footer--row">
         <button type="button" class="ask-fab" id="ask-fab" data-action="open-chat" hidden aria-label="שאלו על ההצעה · שאלות חופשיות לעוזר ה-AI"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" focusable="false" aria-hidden="true"><defs><linearGradient id="ask-fab-grad" gradientUnits="userSpaceOnUse" x1="22" y1="3" x2="3" y2="21"><stop offset="0" style="stop-color:var(--igds-base-color-background-brand-default)"/><stop offset=".55" style="stop-color:var(--igds-base-color-background-brand-default)"/><stop offset="1" style="stop-color:var(--igds-ref-purple-600)"/></linearGradient></defs><path d="M9 7l1.9 4.6 4.6 1.9-4.6 1.9L9 20l-1.9-4.6L2.5 13.5l4.6-1.9z"/><path d="M18.5 3l1 2.5 2.5 1-2.5 1-1 2.5-1-2.5-2.5-1 2.5-1z"/><path d="M18.5 15.5l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9z"/></svg><span class="ask-fab__label">שאלו על ההצעה</span></button>
+        <igds-button class="footer-btn" variant="primary" size="large" data-action="contact">פרטי הספק</igds-button>
         <igds-button class="footer-btn" variant="secondary" size="large" data-go="calc">מחשבון כדאיות</igds-button>
-        <igds-button class="footer-btn" variant="primary" size="large" data-action="contact">צור קשר</igds-button>
       </div>
     </section>
 
     <!-- M2c · שאלו על ההצעה (צ׳אט הקשרי) — prototype: predefined answers based on the opportunity data -->
+    <div class="chat-scrim" id="chat-scrim" aria-hidden="true" hidden></div>
     <section class="screen" data-screen="chat" hidden aria-labelledby="chat-h">
       <div class="chat__header">
-        <div class="topbar chat__top">
-          <igds-button variant="secondary" size="small" icon-only aria-label="חזרה לפרטי ההצעה" data-action="back"><igds-icon slot="icon" data-icon="chevronRight" aria-hidden="true"></igds-icon></igds-button>
-          <div class="topbar__grow chat__head"><h1 class="chat__title" id="chat-h" tabindex="-1">שאלו על ההצעה</h1><p class="small chat__sub" id="chat-sub"></p></div>
-          <span class="chat__spacer" aria-hidden="true"></span>
+        <div class="chat__bar">
+          <span class="chat__bar-gap" aria-hidden="true"></span>
+          <div class="chat__head"><h1 class="chat__title" id="chat-h" tabindex="-1">שאלו על ההצעה</h1><p class="small chat__sub" id="chat-sub"></p></div>
+          <button type="button" class="chat__close" data-action="to-offer" aria-label="סגירת הצ׳אט וחזרה לפרטי ההצעה"><igds-icon data-icon="close" size="24" aria-hidden="true"></igds-icon></button>
         </div>
       </div>
       <div class="screen__body chat__log" id="chat-log" role="log" aria-live="polite" aria-relevant="additions" aria-label="השיחה על ההצעה"></div>
@@ -1025,7 +1472,7 @@ h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus { outline: none; }
 
     <!-- M3 · מחשבון כדאיות -->
     <section class="screen" data-screen="calc" hidden aria-labelledby="calc-h">
-      <div class="topbar"><igds-button variant="secondary" size="small" icon-only aria-label="חזרה" data-action="back"><igds-icon slot="icon" data-icon="chevronRight" aria-hidden="true"></igds-icon></igds-button></div>
+      <div class="topbar"><button type="button" class="nav-offer" data-action="to-offer"><svg class="nav-offer__ico" width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><path d="M19.0002 11.6148C19.0002 11.3497 18.8948 11.0953 18.7073 10.9078L12.0002 4.20078L5.29321 10.9078C5.10571 11.0953 5.00028 11.3497 5.00024 11.6148V19.7867H8.00024V13.7867C8.00024 12.6821 8.89568 11.7867 10.0002 11.7867H14.0002C15.1048 11.7867 16.0002 12.6821 16.0002 13.7867V19.7867H19.0002V11.6148ZM21.0002 19.7867C21.0002 20.8912 20.1048 21.7867 19.0002 21.7867H16.0002C14.8957 21.7867 14.0003 20.8912 14.0002 19.7867V13.7867H10.0002V19.7867C10.0002 20.8912 9.10476 21.7867 8.00024 21.7867H5.00024C3.89572 21.7867 3.00033 20.8912 3.00024 19.7867V11.6148C3.00028 10.8192 3.31658 10.0563 3.87915 9.49375L10.5862 2.78671C11.3672 2.00567 12.6333 2.00567 13.4143 2.78671L20.1213 9.49375C20.6839 10.0563 21.0002 10.8192 21.0002 11.6148V19.7867Z" fill="currentColor"/></svg><span>לדף הראשי</span></button></div>
       <div class="screen__body">
         <div class="stack"><h1 class="title" id="calc-h" tabindex="-1">מחשבון כדאיות</h1><p class="label" style="font-size:14px;line-height:20px">גלו כמה תוכלו לחסוך באמצעות שימוש בחומר המוצע.</p></div>
         <form class="panel" id="calc-form" novalidate>
@@ -1038,6 +1485,7 @@ h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus { outline: none; }
             <igds-input type="text" name="lab" label="עלות מעבדה, אם צריך (₪)" min="0" data-unit="₪" data-dec="0" help-text="חד-פעמי, אפשר להשאיר 0"></igds-input>
             <igds-input type="text" name="proc" label="תוספת לעיבוד החומר (%)" min="0" max="100" data-unit="%" data-dec="1" help-text="מחושב ממחיר החומר החדש"></igds-input>
           </div>
+          <igds-button class="calc-cta-inline" variant="primary" size="large" data-action="calc-run">חישוב</igds-button>
         </form>
       </div>
       <div class="screen__footer">
@@ -1047,18 +1495,23 @@ h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus { outline: none; }
 
     <!-- M4 · תוצאות המחשבון -->
     <section class="screen" data-screen="results" hidden aria-labelledby="res-h">
-      <div class="topbar"><igds-button variant="secondary" size="small" icon-only aria-label="חזרה למחשבון" data-action="back"><igds-icon slot="icon" data-icon="chevronRight" aria-hidden="true"></igds-icon></igds-button></div>
+      <div class="topbar"><button type="button" class="nav-offer" data-action="to-offer"><svg class="nav-offer__ico" width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><path d="M19.0002 11.6148C19.0002 11.3497 18.8948 11.0953 18.7073 10.9078L12.0002 4.20078L5.29321 10.9078C5.10571 11.0953 5.00028 11.3497 5.00024 11.6148V19.7867H8.00024V13.7867C8.00024 12.6821 8.89568 11.7867 10.0002 11.7867H14.0002C15.1048 11.7867 16.0002 12.6821 16.0002 13.7867V19.7867H19.0002V11.6148ZM21.0002 19.7867C21.0002 20.8912 20.1048 21.7867 19.0002 21.7867H16.0002C14.8957 21.7867 14.0003 20.8912 14.0002 19.7867V13.7867H10.0002V19.7867C10.0002 20.8912 9.10476 21.7867 8.00024 21.7867H5.00024C3.89572 21.7867 3.00033 20.8912 3.00024 19.7867V11.6148C3.00028 10.8192 3.31658 10.0563 3.87915 9.49375L10.5862 2.78671C11.3672 2.00567 12.6333 2.00567 13.4143 2.78671L20.1213 9.49375C20.6839 10.0563 21.0002 10.8192 21.0002 11.6148V19.7867Z" fill="currentColor"/></svg><span>לדף הראשי</span></button></div>
       <div class="screen__body">
         <h1 class="title" id="res-h" tabindex="-1">תוצאות המחשבון</h1>
         <p class="res-disclaimer">התוצאות מבוססות על הנתונים שהוזנו והן להערכה בלבד</p>
+        <div class="res-layout">
+        <div class="res-main">
         <section class="res-hero" id="res-hero" aria-labelledby="res-hero-h"></section>
         <section class="res-break" aria-labelledby="res-sum">
-          <h2 class="subtitle" id="res-sum">פירוט העלויות</h2>
+          <div class="res-break__head"><h2 class="subtitle" id="res-sum">פירוט העלויות</h2><button type="button" class="res-edit" data-action="res-edit" aria-label="עריכת נתוני החישוב"><igds-icon data-icon="pencilOutlined" size="18" aria-hidden="true"></igds-icon><span>עריכה</span></button></div>
           <div id="res-rows"></div>
+          <igds-button class="res-cta-inline" variant="primary" size="large" data-action="contact">פרטי הספק</igds-button>
         </section>
+        </div>
+        </div>
       </div>
       <div class="screen__footer">
-        <igds-button class="footer-btn" variant="primary" size="large" data-action="contact">יצירת קשר עם הספק</igds-button>
+        <igds-button class="footer-btn" variant="primary" size="large" data-action="contact">פרטי הספק</igds-button>
       </div>
     </section>
 
@@ -1109,7 +1562,7 @@ h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus { outline: none; }
           </div>
           <img class="welcome-card__hero" src="welcome-animation-v2.gif" width="662" height="580" alt="">
           <div class="welcome-card__text">
-            <h2 class="welcome-card__title" id="welcome-title" tabindex="-1">ברוכים הבאים ״יש מאין״</h2>
+            <h2 class="welcome-card__title" id="welcome-title" tabindex="-1">ברוכים הבאים ל״יש מאין״</h2>
             <p class="welcome-card__body">הפלטפורמה שמחברת בין מפעלים, הופכת פסולת תעשייתית לחומרי גלם בעלי ערך ויוצרת הזדמנויות עסקיות חדשות.</p>
           </div>
           </div>
@@ -1142,6 +1595,7 @@ h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus { outline: none; }
             <h2 class="contact-pop__title" id="contact-title" tabindex="-1">פרטי הספק</h2>
             <button type="button" class="contact-pop__close" data-action="close-contact" aria-label="סגירה"><igds-icon data-icon="close" aria-hidden="true"></igds-icon></button>
           </div>
+          <div class="contact-pop__body">
           <div class="contact-pop__supplier">
             <span class="contact-pop__badge" aria-hidden="true"><igds-icon data-icon="realEstate" aria-hidden="true"></igds-icon></span>
             <div><p class="contact-pop__name">א.ב ובניו</p><p class="contact-pop__type">מפעל להזרקת פלסטיק</p></div>
@@ -1152,6 +1606,7 @@ h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus { outline: none; }
             <li><igds-icon data-icon="phone" aria-hidden="true"></igds-icon><div><span class="contact-list__k">טלפון</span><div class="contact-list__row"><a class="contact-list__v contact-list__link" href="tel:0578878879"><bdi dir="ltr">057-8878879</bdi></a><button type="button" class="contact-copy" data-action="copy-value" data-copy="057-8878879" data-label="הטלפון" aria-label="העתקת מספר הטלפון"><igds-icon data-icon="copy" aria-hidden="true"></igds-icon></button></div></div></li>
             <li><igds-icon data-icon="email" aria-hidden="true"></igds-icon><div><span class="contact-list__k">דוא״ל</span><div class="contact-list__row"><a class="contact-list__v contact-list__link" href="mailto:aviron@plastic.co.il"><bdi dir="ltr">aviron@plastic.co.il</bdi></a><button type="button" class="contact-copy" data-action="copy-value" data-copy="aviron@plastic.co.il" data-label="כתובת הדוא״ל" aria-label="העתקת כתובת הדוא״ל"><igds-icon data-icon="copy" aria-hidden="true"></igds-icon></button></div></div></li>
           </ul>
+          </div>
           <div class="contact-pop__actions">
             <igds-button class="contact-pop__btn" variant="primary" size="large" data-action="contact-call"><igds-icon slot="icon" data-icon="phone" aria-hidden="true"></igds-icon>התקשרו לספק</igds-button>
             <igds-button class="contact-pop__btn" variant="secondary" size="large" data-action="contact-mail"><igds-icon slot="icon" data-icon="email" aria-hidden="true"></igds-icon>שליחת מייל</igds-button>
@@ -1165,7 +1620,11 @@ h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus { outline: none; }
 
   <!-- ===== desktop-only screen index ===== -->
   <nav class="map" aria-labelledby="map-title">
-    <h2 class="map__title" id="map-title">מפת מסכים <span class="map__count">8</span></h2>
+    <h2 class="map__title" id="map-title">מפת מסכים <span class="map__count">8</span><button type="button" class="map__min" id="map-min" aria-expanded="true" aria-controls="index-list" aria-label="מזער את מפת המסכים"><svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true"><rect x="1.8" y="3" width="12.4" height="10" rx="2.4"/><rect x="4.4" y="5.8" width="2.4" height="4.4" rx="0.9"/></svg></button></h2>
+    <div class="mode-toggle" role="group" aria-label="תצוגה">
+      <button type="button" class="mode-toggle__btn" data-mode="mobile" aria-pressed="true">מובייל</button>
+      <button type="button" class="mode-toggle__btn" data-mode="desktop" aria-pressed="false">דסקטופ</button>
+    </div>
     <div id="index-list"></div>
   </nav>
 </div>
@@ -11299,9 +11758,42 @@ A short text describing the banner\u2019s topic`,nm:"Description"}]]],["inst",6,
   /* ------------------------------------------------------------------ navigation */
   const history = [];
   let currentScreen = 'push';
+  /* desktop chat = non-modal floating popup anchored above the "ask" button; the offer page stays the current screen underneath */
+  let chatPop = false, chatPopT = 0;
+  const isDesk = () => document.body.dataset.mode === 'desktop' && window.matchMedia('(min-width: 900px)').matches;
+  function chatPopupReset() {   // leaving the page (any navigation / mode change): drop the popup state without animation
+    clearTimeout(chatPopT); const sec = document.querySelector('[data-screen="chat"]');
+    if (sec) { sec.classList.remove('is-popup', 'is-closing'); sec.removeAttribute('role'); }
+    const sc = document.getElementById('chat-scrim'); if (sc) { sc.hidden = true; sc.classList.remove('is-out'); }
+    const f = document.getElementById('ask-fab'); if (f) f.setAttribute('aria-expanded', 'false');
+    if (chatPop) document.removeEventListener('keydown', chatPopKey);
+    chatPop = false; delete document.body.dataset.chatOpen;
+  }
+  function chatPopKey(e) { if (e.key === 'Escape' && chatPop) { e.preventDefault(); chatPopupClose(); } }
+  function chatPopupOpen() {
+    const sec = document.querySelector('[data-screen="chat"]'), fab = document.getElementById('ask-fab'); if (!sec || chatPop) return;
+    clearTimeout(chatPopT); chatPop = true; document.body.dataset.chatOpen = '1';
+    renderChat();   // rebuilds from the stored conversation: history survives close / reopen
+    sec.classList.remove('is-closing'); sec.hidden = false; sec.classList.add('is-popup'); sec.setAttribute('role', 'dialog');
+    const sc = document.getElementById('chat-scrim'); if (sc) { sc.classList.remove('is-out'); sc.hidden = false; if (!sc.dataset.w) { sc.dataset.w = '1'; sc.addEventListener('click', () => chatPopupClose()); sc.addEventListener('wheel', (e) => { const b = document.getElementById('card2-body'); if (b) b.scrollTop += e.deltaY; }, { passive: true }); } }
+    if (fab) fab.setAttribute('aria-expanded', 'true');
+    document.addEventListener('keydown', chatPopKey);
+    setTimeout(() => { const i = document.getElementById('chat-input'); const before = document.activeElement; if (i && i.focus) i.focus({ preventScroll: true }); if (document.activeElement === before) { const h = document.getElementById('chat-h'); if (h) h.focus({ preventScroll: true }); } }, 120);
+  }
+  function chatPopupClose() {
+    if (!chatPop) return;
+    const sec = document.querySelector('[data-screen="chat"]'), fab = document.getElementById('ask-fab');
+    chatPop = false; delete document.body.dataset.chatOpen; document.removeEventListener('keydown', chatPopKey);
+    if (fab) { fab.setAttribute('aria-expanded', 'false'); if (fab.focus) fab.focus(); }
+    const sc = document.getElementById('chat-scrim');
+    const done = () => { sec.hidden = true; sec.classList.remove('is-popup', 'is-closing'); sec.removeAttribute('role'); if (sc) { sc.hidden = true; sc.classList.remove('is-out'); } };
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { done(); return; }
+    sec.classList.add('is-closing'); if (sc) sc.classList.add('is-out'); chatPopT = setTimeout(done, 160);
+  }
   let c2Intro = false; // the 77% ring plays its fill / count-up once each time the offer page is entered
   function go(name, { push = true } = {}) {
     if (name === currentScreen) return;
+    chatPopupReset();
     if (push) history.push(currentScreen);
     currentScreen = name;
     document.getElementById('device').classList.toggle('device--dark', name === 'push');
@@ -11466,7 +11958,7 @@ A short text describing the banner\u2019s topic`,nm:"Description"}]]],["inst",6,
     try {
       await customElements.whenDefined('igds-input'); await inp.updateComplete;
       const sr = inp.shadowRoot; if (!sr) return;
-      const st = new CSSStyleSheet(); st.replaceSync('.input__top-box,.input__bottom-box{display:none} .input{min-height:56px;box-sizing:border-box} .input__field-box{box-sizing:border-box !important;height:56px;min-height:56px;max-height:152px;overflow-y:hidden;scrollbar-width:thin;border:1px solid color-mix(in srgb,var(--igds-base-color-border-divider-default,#B5C7E2) 70%,#fff) !important;border-radius:20px !important;background:#FFFFFF !important;padding:15px 20px 15px 58px !important;font-size:16px !important;line-height:24px !important;font-weight:400 !important;box-shadow:0 2px 12px 0 rgba(6,77,173,.08) !important;outline:none !important;transition:border-color .15s ease,box-shadow .15s ease} .input__field-box:hover{border-color:var(--igds-base-color-border-divider-default,#B5C7E2) !important} .input__field-box:focus{border-color:var(--igds-base-color-border-brand-default,#0068F5) !important;box-shadow:0 0 0 1px var(--igds-base-color-border-brand-default,#0068F5),0 6px 20px 0 rgba(6,77,173,.16) !important} .input__field-box::placeholder{font-size:16px;font-weight:400}');
+      const st = new CSSStyleSheet(); st.replaceSync('.input__top-box,.input__bottom-box{display:none} .input{min-height:var(--chat-fh,56px);box-sizing:border-box} .input__field-box{box-sizing:border-box !important;height:var(--chat-fh,56px);min-height:var(--chat-fh,56px);max-height:152px;overflow-y:hidden;scrollbar-width:thin;border:1px solid color-mix(in srgb,var(--igds-base-color-border-divider-default,#B5C7E2) 70%,#fff) !important;border-radius:20px !important;background:#FFFFFF !important;padding:var(--chat-fp,15px 20px 15px 58px) !important;font-size:16px !important;line-height:24px !important;font-weight:400 !important;box-shadow:0 2px 12px 0 rgba(6,77,173,.08) !important;outline:none !important;transition:border-color .15s ease,box-shadow .15s ease} .input__field-box:hover{border-color:var(--igds-base-color-border-divider-default,#B5C7E2) !important} .input__field-box:focus{border-color:var(--igds-base-color-border-brand-default,#0068F5) !important;box-shadow:0 0 0 1px var(--igds-base-color-border-brand-default,#0068F5),0 6px 20px 0 rgba(6,77,173,.16) !important} .input__field-box::placeholder{font-size:16px;font-weight:400}');
       inp.autoHeight = true;
       sr.adoptedStyleSheets = [...sr.adoptedStyleSheets, st];
       const ta = sr.querySelector('textarea'); if (ta) ta.setAttribute('aria-label', 'השאלה שלכם על ההצעה');
@@ -11502,7 +11994,7 @@ A short text describing the banner\u2019s topic`,nm:"Description"}]]],["inst",6,
       const html = answerHtml(chatAnswer(q, o));
       chatMsgs(o).push({ role: 'bot', html });
       const t = $('#chat-typing'); if (t) t.remove();
-      if (currentScreen === 'chat') { log.insertAdjacentHTML('beforeend', botMsg(html) + chatChips(o)); icons(log); log.scrollTop = log.scrollHeight; }
+      if (currentScreen === 'chat' || chatPop) { log.insertAdjacentHTML('beforeend', botMsg(html) + chatChips(o)); icons(log); log.scrollTop = log.scrollHeight; }
       chatBusy = false;
     }, 650);
   }
@@ -11523,6 +12015,7 @@ A short text describing the banner\u2019s topic`,nm:"Description"}]]],["inst",6,
     ov.hidden = false; icons(ov);
     const wrap = $('.contact-wrap', ov); if (wrap) wrap.scrollTop = 0;
     document.addEventListener('keydown', contactKey);
+    if (wrap && !wrap.dataset.out) { wrap.dataset.out = '1'; wrap.addEventListener('click', (e) => { if (isDesk() && !e.target.closest('.contact-pop')) hideContact(); }); }   // desktop: click outside the dialog closes it
     markIndex();
     setTimeout(() => $('#contact-title').focus({ preventScroll: true }), 0);
   }
@@ -11574,6 +12067,8 @@ A short text describing the banner\u2019s topic`,nm:"Description"}]]],["inst",6,
   /* ------------------------------------------------------------------ actions */
   const ACTIONS = {
     back,
+    // "לפרטי ההצעה": always lands on the offer page, whatever the history (not a browser-back); the chain keeps the offer's own back path intact
+    'to-offer': () => { if (chatPop) { chatPopupClose(); return; } closeModal(); hideWelcome(); hideContact(); history.length = 0; history.push('push', 'email'); currentScreen = ''; go('card2', { push: false }); },
     'open-offer': () => {
       c2SeqHold = true;
       go('card2');
@@ -11612,7 +12107,7 @@ A short text describing the banner\u2019s topic`,nm:"Description"}]]],["inst",6,
   const C2_NAV = { why: '#c2-match', media: '#c2-media-section', spec: '#c2-spec-section' };
   const C2_ORDER = ['why', 'media', 'spec'];
   const C2_FOCUS = { why: '#c2-match', media: '#c2-files', spec: '#c2-spec' };
-  const C2_HDR = 47;                          // contextual sticky header height
+  const C2_HDR = 41;                          // contextual sticky header height
   const c2Hb = () => { const b = $('#c2-sticky'); return b ? b.offsetTop + b.offsetHeight : C2_HDR; };      // bottom edge of the docked header (below the status bar in the phone mockup)
   const c2Off = () => { const t = $('#c2-nav'); return c2Hb() + (t ? t.offsetHeight : 45) + 8; };   // header + tabs + breathing room
   let c2Anim = 0, c2Lock = false, c2Active = '';
@@ -11655,7 +12150,10 @@ A short text describing the banner\u2019s topic`,nm:"Description"}]]],["inst",6,
     { // time-based docking with hysteresis: dock when the tabs' natural position reaches the header's bottom edge; undock after just 6px back, so tiny up/down moves never flicker
       const prev = nav.previousElementSibling, pcs = getComputedStyle(nav.parentElement), nat = prev ? (prev.getBoundingClientRect().bottom - rr.top) / scale + (parseFloat(pcs.rowGap) || 0) + (parseFloat(getComputedStyle(nav).marginTop) || 0) : Infinity, was = root.classList.contains('has-hdr');
       const stuck = root.scrollTop > 0 && (was ? nat < hb + 6 : nat <= hb + 0.5);
-      nav.classList.toggle('is-stuck', stuck); c2Dock(stuck);
+      const wasStuck = nav.classList.contains('is-stuck');
+      nav.classList.toggle('is-stuck', stuck); root.toggleAttribute('data-docked', stuck); c2Dock(stuck);
+      if (wasStuck !== stuck) { nav.classList.remove('is-ready'); c2Bar(); requestAnimationFrame(() => nav.classList.add('is-ready')); }   // docking re-flows the tabs (title + actions join the row): re-place the underline without sliding
+      if (stuck) { const nr = nav.getBoundingClientRect(); const cl = rr.left + root.clientLeft, cr = cl + root.clientWidth; nav.style.setProperty('--bl', Math.max(0, nr.left - cl) + 'px'); nav.style.setProperty('--br', Math.max(0, cr - nr.right) + 'px'); }   /* measured against the scroll container's content box (scrollbar excluded), so the bleed never overflows it */   // desktop: the docked bar bleeds exactly to the edges of the screen, no more
       const bar = $('#c2-sticky'); if (bar) bar.classList.toggle('is-visible', stuck);
     }
     if (c2Lock) return;
@@ -11785,12 +12283,13 @@ A short text describing the banner\u2019s topic`,nm:"Description"}]]],["inst",6,
     };
     requestAnimationFrame(step);
   }
-  // Entrance sequence on the offer page: (popup closes) -> ring fills 0..77% -> 350ms -> AI button fades in. Never both at once.
+  // Entrance sequence on the offer page: (popup closes) -> ring starts filling 0..77% -> AI button fades in after ~450ms.
   function c2SeqStart() {
     if (c2SeqHold || currentScreen !== 'card2') return;
     const tok = ++c2SeqToken, fab = $('#ask-fab');
     const showFab = () => { if (tok !== c2SeqToken || !fab) return; fab.classList.remove('is-waiting'); c2FabSync(true); };
-    c2RingIntro(() => { if (tok !== c2SeqToken) return; if (c2Reduced()) showFab(); else setTimeout(showFab, 350); });
+    c2RingIntro(null);   // the button no longer waits for the ring to finish: it fades in ~450ms after the page appears, while the ring is still filling
+    if (c2Reduced()) showFab(); else setTimeout(showFab, 450);
   }
   function c2SeqRelease() { c2SeqHold = false; if (c2SeqPendingFlag) { c2SeqPendingFlag = false; c2SeqStart(); } }
   let c2SeqPendingFlag = false;
@@ -11804,6 +12303,7 @@ A short text describing the banner\u2019s topic`,nm:"Description"}]]],["inst",6,
     const body = $('#card2-body'), fab = $('#ask-fab'); if (!body || !fab) return;
     let last = 0;
     body.addEventListener('scroll', () => {
+      if (document.body.dataset.mode === 'desktop') { fab.classList.remove('is-compact'); return; }   // desktop: the label stays visible
       const y = body.scrollTop; // collapse to the icon while reading downwards, expand again on scroll up / at the top
       if (y > 24 && y > last) fab.classList.add('is-compact'); else if (y <= 24) fab.classList.remove('is-compact');
       last = y;
@@ -11815,19 +12315,31 @@ A short text describing the banner\u2019s topic`,nm:"Description"}]]],["inst",6,
     const chkN = o.spec.length - okN - o.spec.filter((s) => s[3] === 'fail').length;
     const [src, cap] = C2_PHOTOS[c2Photo];
     $('#card2-body').innerHTML = `
+      <div class="c2-gcol">
       <div class="gallery gallery--short">
         <img src="${o.img}" alt="${esc(o.name)} בשק ענק במפעל הספק">
         <div class="gallery__logos" aria-label="לוגו משרד הכלכלה והתעשייה ולוגו המשרד להגנת הסביבה" role="group"></div>
+      </div>
+      <div class="c2-gcta">
+        <igds-button variant="primary" size="large" data-action="contact">פרטי הספק</igds-button>
+        <igds-button variant="secondary" size="large" data-go="calc">מחשבון כדאיות</igds-button>
+      </div>
       </div>
       <div class="detail">
         <div class="stack" style="gap:var(--igds-ref-space-200)"><h1 class="title" id="c2-h" tabindex="-1">${esc(o.name)}</h1>
           <span class="meta-line"><igds-icon data-icon="realEstate" size="16" aria-hidden="true"></igds-icon>${esc(o.supplier)} · ${esc(o.supplierType)}</span></div>
 
         <nav class="c2-tabs" id="c2-nav" aria-label="ניווט בין חלקי ההצעה">
+          <span class="c2-nav__title" aria-hidden="true">${esc(o.name)}</span>
+          <span class="c2-nav__sub" aria-hidden="true">${esc(o.supplier)} · ${esc(o.supplierType)}</span>
           <button type="button" class="c2-tab" data-action="c2-tab" data-id="why">פרטי ההתאמה</button>
           <button type="button" class="c2-tab" data-action="c2-tab" data-id="media">מדיה</button>
           <button type="button" class="c2-tab" data-action="c2-tab" data-id="spec">מפרט טכני</button>
           <span class="c2-tabs__bar" aria-hidden="true"></span>
+          <div class="c2-nav__cta">
+            <igds-button variant="secondary" size="medium" data-go="calc">מחשבון כדאיות</igds-button>
+            <igds-button variant="primary" size="medium" data-action="contact">פרטי הספק</igds-button>
+          </div>
         </nav>
 
         <section class="panel panel--elevated" aria-label="התאמה ונתונים עיקריים" id="c2-match">
@@ -11904,18 +12416,70 @@ A short text describing the banner\u2019s topic`,nm:"Description"}]]],["inst",6,
     customElements.whenDefined('igds-button').then(() => $$('#c2-media-section .kv__aside').forEach(async (btn) => {
       try { await btn.updateComplete; if (btn.shadowRoot.__c2) return; const st = new CSSStyleSheet(); st.replaceSync('.button{min-width:44px !important;min-height:44px !important}'); btn.shadowRoot.adoptedStyleSheets = [...btn.shadowRoot.adoptedStyleSheets, st]; btn.shadowRoot.__c2 = 1; } catch { /* keep the default size */ }
     }));
+    // header action labels: 16px Medium (button size/style untouched)
+    customElements.whenDefined('igds-button').then(() => $$('#c2-nav .c2-nav__cta igds-button').forEach(async (btn) => {
+      try { await btn.updateComplete; if (btn.shadowRoot.__c2) return; const st = new CSSStyleSheet(); st.replaceSync('.button{font-size:16px !important;font-weight:500 !important}'); btn.shadowRoot.adoptedStyleSheets = [...btn.shadowRoot.adoptedStyleSheets, st]; btn.shadowRoot.__c2 = 1; } catch { /* keep default label */ }
+    }));
+    // desktop media-column actions: equal-width buttons that fill their flex cells (16px Medium labels)
+    customElements.whenDefined('igds-button').then(() => $$('.c2-gcta igds-button').forEach(async (btn) => {
+      try { await btn.updateComplete; if (btn.shadowRoot.__c2) return; const st = new CSSStyleSheet(); st.replaceSync('.button{width:100% !important;font-size:16px !important;font-weight:500 !important}'); btn.shadowRoot.adoptedStyleSheets = [...btn.shadowRoot.adoptedStyleSheets, st]; btn.shadowRoot.__c2 = 1; } catch { /* keep default size */ }
+    }));
     // text-link buttons sit flush with the card edge: drop their built-in side padding
     customElements.whenDefined('igds-button').then(() => $$('#c2-media-section igds-button[variant="link"]').forEach(async (btn) => {
       try { await btn.updateComplete; if (btn.shadowRoot.__c2) return; const st = new CSSStyleSheet(); st.replaceSync('.button--link{padding-inline:0 !important;min-height:44px !important;min-width:44px !important}'); btn.shadowRoot.adoptedStyleSheets = [...btn.shadowRoot.adoptedStyleSheets, st]; btn.shadowRoot.__c2 = 1; } catch { /* keep the default padding */ }
     }));
+    { const m = $('#c2-match'); if (m) m.insertAdjacentHTML('beforeend', `<div class="c2-aside-cta">
+      <igds-button class="footer-btn" variant="primary" size="large" data-action="contact">פרטי הספק</igds-button>
+      <igds-button class="footer-btn" variant="secondary" size="large" data-go="calc">מחשבון כדאיות</igds-button>
+      <button type="button" class="ask-d" data-action="open-chat"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" focusable="false" aria-hidden="true"><path d="M9 7l1.9 4.6 4.6 1.9-4.6 1.9L9 20l-1.9-4.6L2.5 13.5l4.6-1.9z" fill="currentColor"/><path d="M18.5 3l1 2.5 2.5 1-2.5 1-1 2.5-1-2.5-2.5-1 2.5-1z" fill="currentColor"/></svg><span>שאלו על ההצעה</span></button></div>`); }
+    { const m = $('#c2-match'); if (m) m.insertAdjacentHTML('beforeend', `<div class="c2-bcta" role="group" aria-label="פעולות להצעה">
+      <igds-button variant="primary" size="large" data-action="contact">פרטי הספק</igds-button>
+      <igds-button variant="secondary" size="large" data-go="calc">מחשבון כדאיות</igds-button>
+    </div>`); }
+    customElements.whenDefined('igds-button').then(() => $$('.c2-bcta igds-button, .c2-bar__actions igds-button').forEach(async (btn) => {
+      try { await btn.updateComplete; if (btn.shadowRoot.__c2) return; const st = new CSSStyleSheet(); st.replaceSync('.button{width:100% !important;font-size:16px !important;font-weight:500 !important}'); btn.shadowRoot.adoptedStyleSheets = [...btn.shadowRoot.adoptedStyleSheets, st]; btn.shadowRoot.__c2 = 1; } catch { /* keep default size */ }
+    }));
+    { const body = $('#card2-body');
+      if (body) {
+        body.insertAdjacentHTML('beforeend', `<div class="c2-bar" id="c2-bar" role="region" aria-label="פעולות להצעה">
+          <span class="c2-bar__score"><b>${o.match}%</b><span>התאמה למפרט שלכם</span></span>
+          <div class="c2-bar__actions">
+            <igds-button variant="primary" size="medium" data-action="contact">פרטי הספק</igds-button>
+            <igds-button variant="secondary" size="medium" data-go="calc">מחשבון כדאיות</igds-button>
+            <button type="button" class="ask-d ask-d--bar" data-action="open-chat"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" focusable="false" aria-hidden="true"><path d="M9 7l1.9 4.6 4.6 1.9-4.6 1.9L9 20l-1.9-4.6L2.5 13.5l4.6-1.9z" fill="currentColor"/><path d="M18.5 3l1 2.5 2.5 1-2.5 1-1 2.5-1-2.5-2.5-1 2.5-1z" fill="currentColor"/></svg><span>שאלו על ההצעה</span></button>
+          </div></div>`);
+        body.insertAdjacentHTML('beforeend', `<section class="c2f" id="c2f-card" aria-labelledby="c2f-h">
+          <h2 class="c2f-title" id="c2f-h">מעוניינים במידע נוסף?</h2>
+          <p class="c2f-text">צפו בפרטי הספק או בדקו את כדאיות השימוש בחומר המוצע.</p>
+          <div class="c2f-actions">
+            <igds-button class="footer-btn" variant="primary" size="large" data-action="contact">פרטי הספק</igds-button>
+            <igds-button class="footer-btn" variant="secondary" size="large" data-go="calc">מחשבון כדאיות</igds-button>
+          </div></section>`);
+        if (window.__c2fOn) { window.removeEventListener('scroll', window.__c2fOn, true); window.__c2fOn = null; }
+        customElements.whenDefined('igds-button').then(() => $$('#c2f-card igds-button').forEach(async (btn) => {
+          try { await btn.updateComplete; if (btn.shadowRoot.__c2) return; const st = new CSSStyleSheet(); st.replaceSync('.button{width:100% !important;font-size:16px !important;font-weight:500 !important}'); btn.shadowRoot.adoptedStyleSheets = [...btn.shadowRoot.adoptedStyleSheets, st]; btn.shadowRoot.__c2 = 1; } catch { /* keep default */ }
+        }));
+      } }
     setupC2Sticky();
     setupC2Nav(); setupMatchRing();
   }
 
   // feasibility calculator: annual tonnage = trucks × 20 t; processing surcharge is a % of the new material's cost
   const TONS_PER_TRUCK = 20;
-  const CALC_DEFAULT = { cur: 6000, alt: 3000, truck: 440, trucks: 15, lab: 15000, proc: 15 };
+  const CALC_DEFAULT = { cur: 6000, alt: 3000, truck: 440, trucks: 15, lab: 15000, proc: 15, truckNow: 0, procNow: 0, labNow: 0 };   // the three "today" extras are optional and start at 0 (nothing is assumed)
   let calc = { ...CALC_DEFAULT };
+  let calcDone = false;   // true once results exist: the form is then an edit-and-recalculate state
+  // desktop in-card calculate button: its inner button fills the host (one grid column wide)
+  async function calcCtaFill() { for (const sel of ['.calc-cta-inline', '.res-cta-inline']) await fillInnerBtn($(sel)); }
+  async function padResetBtn() {   // a little more side padding on the outlined reset button
+    const btn = $('#calc-form [data-action="calc-reset"]'); if (!btn || btn.dataset.pad) return; btn.dataset.pad = '1';
+    try { await customElements.whenDefined('igds-button'); await btn.updateComplete; const sr = btn.shadowRoot; if (!sr) return; const st = new CSSStyleSheet(); st.replaceSync('.button{padding-inline:20px !important}'); sr.adoptedStyleSheets = [...sr.adoptedStyleSheets, st]; } catch { /* keep the default padding */ }
+  }
+  async function fillInnerBtn(btn) {
+    if (!btn || btn.dataset.fill) return;
+    try { await customElements.whenDefined('igds-button'); await btn.updateComplete; const sr = btn.shadowRoot; if (!sr) return; const st = new CSSStyleSheet(); st.replaceSync('.button{width:100% !important;font-size:18px !important;font-weight:500 !important}'); sr.adoptedStyleSheets = [...sr.adoptedStyleSheets, st]; btn.dataset.fill = '1'; } catch { /* natural width */ }
+  }
+  function syncCalcCta() { $$('[data-action="calc-run"]').forEach((b) => { b.textContent = calcDone ? 'חישוב מחדש' : 'חישוב'; }); }
   // ---- calculator form: numeric keyboard, thousands separators, units, stepper, inline validation, Next/Done
   const CALC_ORDER = ['cur', 'alt', 'truck', 'trucks', 'lab', 'proc'];
   const calcFields = () => $$('#calc-form igds-input, #calc-form igds-spinbox');
@@ -11957,11 +12521,11 @@ A short text describing the banner\u2019s topic`,nm:"Description"}]]],["inst",6,
       if (err) bad ??= i; else out[k] = String(i.value ?? '').trim() === '' ? 0 : (k === 'trucks' ? Number(i.value) : parseNum(i.value));
     }
     if (bad) { const inner = calcInner(bad); inner ? inner.focus() : focusEl(bad); live('יש לתקן את השדות המסומנים'); return false; }
-    calc = out; return true;
+    calc = { ...CALC_DEFAULT, ...out }; return true;
   }
   const CALC_SHEETS = {
-    'igds-input': (u) => `.input { position: relative; } .input__field-box { height: 52px; box-sizing: border-box; padding-inline-end: ${u ? '64px' : '12px'}; }` + (u ? ` .input::after { content: "${u}"; position: absolute; inset-inline-end: 14px; top: 50%; transform: translateY(-50%); font-size: 14px; line-height: 20px; color: var(--igds-base-color-text-subtle-secondary); pointer-events: none; }` : ''),
-    'igds-spinbox': () => '.spin-box__group { width: 100%; height: 52px; padding: 3px; gap: 8px; } .spin-box__action-button { --igds-button-width: 44px; --igds-button-height: 44px; --igds-button-border-radius: 8px; --igds-light-comp-button-variant-primary-default-background: #EBF2FB; --igds-light-comp-button-variant-primary-content: #0066FF; --igds-light-comp-button-variant-primary-hover-background: #DCE8F8; --igds-light-comp-button-variant-primary-hover-content: #0066FF; --igds-light-comp-button-variant-primary-pressed-background: #CCDDF5; } .spin-box__action-button[disabled] { --igds-button-background-color: #F3F5F8; --igds-icon-color: #9AA6B6; } .spin-box__input { flex: 1; min-width: 0; height: 44px; font-size: 20px; font-weight: 600; text-align: center; color: var(--igds-base-color-text-subtle-primary); }',
+    'igds-input': (u) => `.input { position: relative; } .input__field-box input::placeholder { color: var(--igds-base-color-text-subtle-secondary); opacity: 1; } .input__field-box, .input__field-box input { font-size: var(--calc-vfs, 16px); } :host([data-typed]) .input__field-box, :host([data-typed]) .input__field-box input { color: var(--igds-base-color-text-subtle-primary); } .input__field-box { height: var(--calc-fh, 52px); box-sizing: border-box; padding-inline-end: ${u ? '64px' : '12px'}; }` + (u ? ` .input::after { content: "${u}"; position: absolute; inset-inline-end: 14px; top: 50%; transform: translateY(-50%); font-size: 14px; line-height: 20px; color: var(--igds-base-color-text-subtle-secondary); pointer-events: none; }` : ''),
+    'igds-spinbox': () => '.spin-box__group { width: 100%; height: var(--calc-fh, 52px); padding: calc((var(--calc-fh, 52px) - 46px) / 2); gap: 8px; box-sizing: border-box; } .spin-box__action-button { --igds-button-width: 44px; --igds-button-height: 44px; --igds-button-border-radius: 8px; --igds-light-comp-button-variant-primary-default-background: #EBF2FB; --igds-light-comp-button-variant-primary-content: #0066FF; --igds-light-comp-button-variant-primary-hover-background: #DCE8F8; --igds-light-comp-button-variant-primary-hover-content: #0066FF; --igds-light-comp-button-variant-primary-pressed-background: #CCDDF5; } .spin-box__action-button[disabled] { --igds-button-background-color: #F3F5F8; --igds-icon-color: #9AA6B6; } .spin-box__input::placeholder { color: var(--igds-base-color-text-subtle-secondary); opacity: 1; } .spin-box__input { flex: 1; min-width: 0; height: 44px; font-size: var(--calc-vfs, 16px); font-weight: 400; text-align: center; color: var(--igds-base-color-text-subtle-secondary); } :host([data-typed]) .spin-box__input { color: var(--igds-base-color-text-subtle-primary); }',
   };
   function nextCalcField(el) { const f = calcFields(), i = f.indexOf(el); return f[i + 1] || null; }
   async function enhanceCalcField(el) {
@@ -11973,8 +12537,13 @@ A short text describing the banner\u2019s topic`,nm:"Description"}]]],["inst",6,
       inner.setAttribute('inputmode', isStepper || dec === 0 ? 'numeric' : 'decimal');   // numeric keypad on phones
       inner.setAttribute('enterkeyhint', last ? 'done' : 'next');
       inner.setAttribute('autocomplete', 'off');
+      if (isStepper) {   // same "placeholder until the user changes it" behaviour as the text fields
+        const mark = () => el.setAttribute('data-typed', '');
+        inner.addEventListener('input', mark); el.shadowRoot.addEventListener('click', (ev) => { if (ev.target.closest('.spin-box__action-button')) mark(); });
+      }
       if (!isStepper) {
         inner.addEventListener('input', () => {   // live thousands separators, caret kept on the same digit
+          el.setAttribute('data-typed', '');   // the prefilled value reads like a placeholder; the text darkens only once the user types
           const pos = inner.selectionStart ?? inner.value.length, sig = inner.value.slice(0, pos).replace(/[^\d.]/g, '').length;
           const f = typingFormat(inner.value, dec);
           if (f !== inner.value) {
@@ -11992,18 +12561,36 @@ A short text describing the banner\u2019s topic`,nm:"Description"}]]],["inst",6,
         if (e.key !== 'Enter' || e.isComposing) return; e.preventDefault();
         const n = nextCalcField(el); if (n) { const ni = calcInner(n); ni && ni.focus(); } else inner.blur();
       });
+      // the prefilled value acts as a placeholder: focusing an untouched field empties it (the old value stays visible as the placeholder); leaving it empty restores the value
+      inner.addEventListener('focus', () => { if (el.hasAttribute('data-typed') || inner.value === '') return; el.__def = inner.value; inner.placeholder = el.__def; inner.value = ''; el.value = ''; });
+      inner.addEventListener('blur', () => { if (inner.value.trim() === '' && el.__def != null) { inner.value = el.__def; el.value = el.__def; el.removeAttribute('data-typed'); } inner.placeholder = ''; }, { capture: true });
       inner.addEventListener('focus', () => setTimeout(() => el.scrollIntoView({ block: 'center', behavior: 'smooth' }), 280));   // after the keyboard has opened
     } catch { /* the DS defaults still work */ }
   }
   Promise.all(['igds-input', 'igds-spinbox'].map((t) => customElements.whenDefined(t))).then(() => calcFields().forEach(enhanceCalcField));
   if (window.visualViewport) window.visualViewport.addEventListener('resize', () => { const a = document.activeElement; if (a && a.closest && a.closest('#calc-form')) setTimeout(() => a.scrollIntoView({ block: 'center' }), 50); });
+  /* hero figures count up from 0 (skipped under prefers-reduced-motion; the final value is already in the DOM) */
+  function countUp(el, to, fmtFn, ms = 1100) {
+    if (!el || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const run = (el.__run = (el.__run || 0) + 1), t0 = performance.now();
+    el.textContent = fmtFn(0);
+    const step = (t) => {
+      if (el.__run !== run || !el.isConnected) return;
+      const k = Math.min(1, (t - t0) / ms), e = k < .6 ? .8 * (k / .6) : .8 + .2 * (1 - Math.pow(1 - (k - .6) / .4, 3));   // steady run (80% in the first 60%), then a long ease-out into the final number
+      el.textContent = fmtFn(k < 1 ? to * e : to);
+      if (k < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
   function renderResults() {
     const c = calc, tons = c.trucks * TONS_PER_TRUCK;
-    const today = tons * c.cur, mat = tons * c.alt, proc = mat * c.proc / 100, ship = c.trucks * c.truck;
+    const matNow = tons * c.cur, procNowC = matNow * c.procNow / 100, shipNow = c.trucks * c.truckNow;
+    const today = matNow + procNowC + shipNow + c.labNow;   // total annual cost today
+    const mat = tons * c.alt, proc = mat * c.proc / 100, ship = c.trucks * c.truck;
     const alt = mat + proc + ship + c.lab, diff = today - alt, pos = diff >= 0;
     const pct = today > 0 ? Math.abs(diff) / today * 100 : 0, pctTxt = (Math.round(pct * 10) / 10).toLocaleString('he-IL', { maximumFractionDigits: 1 }) + '%';
-    const procTxt = Number(c.proc).toLocaleString('he-IL', { maximumFractionDigits: 1 });
-    const row = (k, v, o = {}) => `<div class="res-row${o.total ? ' res-row--total' : ''}"><span class="res-row__l"><span>${k}${o.tag ? `<span class="res-row__tag">${o.tag}</span>` : ''}</span>${o.f ? `<span class="res-row__f">${o.f}</span>` : ''}</span><bdi>${fmt(v)} ₪</bdi></div>`;
+    const procTxt = Number(c.proc).toLocaleString('he-IL', { maximumFractionDigits: 1 }), procNowTxt = Number(c.procNow).toLocaleString('he-IL', { maximumFractionDigits: 1 });
+    const row = (k, v, o = {}) => (!o.total && !v) ? '' : `<div class="res-row${o.total ? ' res-row--total' : ''}"><span class="res-row__l"><span>${k}${o.tag ? `<span class="res-row__tag">${o.tag}</span>` : ''}</span>${o.f ? `<span class="res-row__f">${o.f}</span>` : ''}</span><bdi>${fmt(v)} ₪</bdi></div>`;
     $('#res-hero').className = 'res-hero' + (pos ? '' : ' res-hero--neg');
     $('#res-hero').innerHTML = `
       <h2 class="res-hero__title" id="res-hero-h">${pos ? 'חיסכון שנתי משוער' : 'תוספת עלות שנתית משוערת'}</h2>
@@ -12012,9 +12599,14 @@ A short text describing the banner\u2019s topic`,nm:"Description"}]]],["inst",6,
       <dl class="res-hero__cmp" style="margin:0">
         <div><dt>עלות שנתית כיום</dt><dd><bdi>${fmt(today)} ₪</bdi></dd></div>
         <div><dt>עלות שנתית בחלופה</dt><dd><bdi>${fmt(alt)} ₪</bdi></dd></div></dl>`;
+    countUp($('#res-hero .res-hero__amount bdi'), Math.abs(diff), fmt);
+    countUp($('#res-hero .res-hero__pct bdi'), pct, (v) => (Math.round(v * 10) / 10).toLocaleString('he-IL', { maximumFractionDigits: 1 }) + '%');
     $('#res-rows').innerHTML = `
       <div class="res-grp"><h3 class="res-grp__h">מצב קיים</h3>
-        ${row('עלות חומר גלם', today, { f: `${fmt(tons)} טון × ${fmt(c.cur)} ₪` })}
+        ${row('עלות חומר גלם', matNow, { f: `${fmt(tons)} טון × ${fmt(c.cur)} ₪` })}
+        ${row('עלות עיבוד', procNowC, { f: `${procNowTxt}% מעלות החומר` })}
+        ${row('עלות שינוע', shipNow, { f: `${fmt(c.trucks)} משאיות × ${fmt(c.truckNow)} ₪` })}
+        ${row('בדיקת מעבדה', c.labNow, { f: 'חד־פעמי' })}
         ${row('סה״כ עלות שנתית', today, { total: 1 })}</div>
       <div class="res-grp res-grp--new"><h3 class="res-grp__h">חלופה מוצעת</h3>
         ${row('עלות חומר גלם', mat, { f: `${fmt(tons)} טון × ${fmt(c.alt)} ₪` })}
@@ -12028,10 +12620,11 @@ A short text describing the banner\u2019s topic`,nm:"Description"}]]],["inst",6,
     'open-push': () => go('email'), // v9: notification → email → product card
     contact: () => showContact(),
     'close-contact': (el, e) => { if (e && e.detail === 0 && e.clientX === 0 && e.clientY === 0 && el.classList.contains('welcome-ov__scrim')) return; hideContact(); },
-    'open-chat': () => go('chat'),
+    'open-chat': () => { if (!isDesk()) go('chat'); else if (chatPop) chatPopupClose(); else chatPopupOpen(); },
     'chat-send': () => sendChat(),
     'chat-suggest': (el) => askChat(el.dataset.q),
     'chat-calc': () => go('calc'),
+    'res-edit': () => go('calc'),   // back to the calculator form; inputs are refilled from the saved `calc` values
     'copy-value': async (el) => {
       const v = el.dataset.copy || '';
       let ok = false;
@@ -12057,11 +12650,20 @@ A short text describing the banner\u2019s topic`,nm:"Description"}]]],["inst",6,
       el.setAttribute('aria-expanded', String(open)); el.classList.toggle('is-open', open); el.querySelector('.spec-toggle__t').textContent = open ? 'הצג פחות' : 'הצג עוד';
       if (!open) setTimeout(() => el.scrollIntoView({ block: 'nearest' }), 240);   // the card shrinks: keep the toggle on screen instead of letting the page jump
     },
-    'calc-reset': () => { calc = { ...CALC_DEFAULT }; fillCalc(); live('הנתונים אופסו'); },
-    'calc-run': () => { if (readCalc()) go('results'); },
+    'calc-reset': () => { calc = { ...CALC_DEFAULT }; fillCalc(); $$('#calc-form [data-typed]').forEach((e) => e.removeAttribute('data-typed')); live('הנתונים אופסו'); },
+    'calc-run': (el) => {
+      if (el.loading) return;                       // already calculating
+      if (!readCalc()) return;                      // invalid input: show the validation, no loader
+      el.loading = true;                            // DS button loading state: a brief, subtle "calculating" beat before the results
+      setTimeout(() => {
+        try { renderResults(); }                    // build the new results first, so a failure leaves the form and its values untouched
+        catch (err) { el.loading = false; toast('לא ניתן לחשב כרגע', 'הנתונים שהזנתם נשמרו. נסו שוב.', 'error'); live('לא ניתן לחשב כרגע. הנתונים שהזנתם נשמרו'); return; }
+        calcDone = true; go('results'); el.loading = false;
+      }, 700);
+    },
   });
 
-  const RENDER = { push: () => {}, email: () => {}, card2: renderCard2, chat: renderChat, calc: fillCalc, results: renderResults };
+  const RENDER = { push: () => {}, email: () => {}, card2: renderCard2, chat: renderChat, calc: () => { fillCalc(); syncCalcCta(); calcCtaFill(); padResetBtn(); }, results: () => { calcDone = true; renderResults(); calcCtaFill(); } };   // any visit to the results (also via the screen index) makes the calculator an edit state
 
   /* ------------------------------------------------------------------ wiring */
   function onActivate(e) {
@@ -12071,15 +12673,17 @@ A short text describing the banner\u2019s topic`,nm:"Description"}]]],["inst",6,
     const fn = ACTIONS[el.dataset.action]; if (fn) fn(el, e);
   }
 
-  const MAP = [['התראה ובדיקת כדאיות', [['push', 'התראת Push', '1'], ['email', 'מייל Gmail', '2'], ['welcome', 'מסך פתיחה', '3'], ['card2', 'פרטי ההצעה', '4'], ['chat', 'צ׳אט על ההצעה', '5'], ['contact', 'פופאפ פרטי הספק', '6'], ['calc', 'מחשבון כדאיות', '7'], ['results', 'תוצאות המחשבון', '8']]]];
+  const MAP = [['התראה ובדיקת כדאיות', [['push', 'התראת Push', '1'], ['email', 'מייל Gmail', '2'], ['welcome', 'מסך פתיחה', '3'], ['card2', 'פרטי ההצעה<span class="map__v"> · A</span>', '4'], ['card2f', 'פרטי ההצעה', '4'], ['chat', 'צ׳אט על ההצעה', '5'], ['contact', 'פופאפ פרטי הספק', '6'], ['calc', 'מחשבון כדאיות', '7'], ['results', 'תוצאות המחשבון', '8']]]];
   function markIndex() {
     const welcomeOpen = (() => { const ov = $('#m-welcome'); return !!(ov && !ov.hidden); })();
     const contactOpen = (() => { const ov = $('#m-contact'); return !!(ov && !ov.hidden); })();
-    const active = contactOpen ? 'contact' : welcomeOpen ? 'welcome' : currentScreen;
+    const active = contactOpen ? 'contact' : welcomeOpen ? 'welcome' : (currentScreen === 'card2' && document.body.dataset.mode === 'desktop' && document.body.dataset.offer === 'f') ? 'card2' + document.body.dataset.offer : currentScreen;
     for (const a of $$('[data-jump]')) { if (a.dataset.jump === active) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }
   }
   function jump(id) {
+    if (id === 'card2f') { setOffer(id.slice(-1)); id = 'card2'; } else if (id === 'card2') setOffer('f');   // desktop: the offer page exists in two layouts, picked from the screen map
     closeModal(); hideWelcome(); hideContact(); history.length = 0;
+    calcDone = false;   // a fresh jump starts from the first-time calculator state (visiting results sets it again)
     const chain = ['push', 'email', 'card2', 'calc', 'results'];
     if (id === 'results') calc = { ...CALC_DEFAULT };
     // M1b "מסך פתיחה" is a modal state over M2: jump to card2 then force-show the popup
@@ -12100,6 +12704,13 @@ A short text describing the banner\u2019s topic`,nm:"Description"}]]],["inst",6,
       return;
     }
     // M2c chat is opened from M2: keep the offer details screen under it so "back" returns there
+    if (id === 'chat' && isDesk()) {   // desktop: the chat is a popup over the offer page
+      history.push(...chain.slice(0, chain.indexOf('card2')));
+      currentScreen = '';
+      go('card2', { push: false });
+      setTimeout(chatPopupOpen, 0);
+      return;
+    }
     if (id === 'chat') {
       history.push(...chain.slice(0, chain.indexOf('card2') + 1));
       currentScreen = '';
@@ -12139,6 +12750,13 @@ A short text describing the banner\u2019s topic`,nm:"Description"}]]],["inst",6,
       }, 0);
     });
 
+    // minimize / expand the screen map (the view toggle stays reachable)
+    { const mp = $('.map'), mb = $('#map-min'); if (mp && mb) mb.addEventListener('click', () => {
+      const min = mp.classList.toggle('map--min');
+      document.body.toggleAttribute('data-map-min', min);
+      mb.setAttribute('aria-expanded', String(!min));
+      mb.setAttribute('aria-label', min ? 'הרחב את מפת המסכים' : 'מזער את מפת המסכים');
+    }); }
     // desktop screen map (same style as the main prototype); links are #s=<id> so a screen is linkable
     $('#index-list').innerHTML = MAP.map(([g, items], gi) => `
       <section class="map__group" aria-labelledby="map-g${gi}">
@@ -12158,6 +12776,19 @@ A short text describing the banner\u2019s topic`,nm:"Description"}]]],["inst",6,
     if (deep && MAP[0][1].some(([id]) => id === deep[1])) customElements.whenDefined('igds-button').then(() => jump(deep[1]));
     customElements.whenDefined('igds-icon').then(() => icons());
   });
+  // desktop / mobile toggle (screen map). Mobile is the default; the choice is remembered in the URL hash param `m=d`.
+  function setMode(mode, opts = {}) {
+    document.body.dataset.mode = mode;
+    $$('.mode-toggle__btn').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === mode)));
+    if (mode === 'desktop' && currentScreen === 'push') jump('email');
+    else if (!opts.silent) jump(currentScreen && currentScreen !== 'welcome' ? currentScreen : 'email');
+  }
+  $$('.mode-toggle__btn[data-mode]').forEach((b) => b.addEventListener('click', () => setMode(b.dataset.mode)));
+  // desktop offer-details layout switcher: current / A / B (CSS only, same DOM and state)
+  function setOffer(v) {
+    document.body.dataset.offer = v;
+  }
+  document.body.dataset.offer = 'f';
   window.__proto = { go, state: () => ({ currentScreen }) };
 })();
 
