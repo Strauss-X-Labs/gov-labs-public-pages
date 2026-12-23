@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>שלד ההתפתחות — agri-climate — מול״י</title>
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #f4f5f7;
+    --paper: #ffffff;
+    --ink: #1c2430;
+    --muted: #5d6878;
+    --line: #d5dae2;
+    --navy: #1b2a4a;
+    --navy-soft: #e8ecf3;
+    --skel: #7a3f96;
+    --skel-bg: #f4ecf8;
+    --skel-tint: #fbf7fd;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink); }
+  body {
+    font-family: "Assistant", "Heebo", "Arial Hebrew", -apple-system, BlinkMacSystemFont, Arial, sans-serif;
+    font-size: clamp(13.5px, 0.95vw, 17px);
+    line-height: 1.48;
+    padding: 20px 24px 32px;
+  }
+  .wrap { max-width: 1520px; margin: 0 auto; }
+  header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+  }
+  h1 {
+    margin: 0;
+    font-size: 1.85em;
+    font-weight: 800;
+    color: var(--navy);
+  }
+  .sub {
+    margin-top: 4px;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .badge {
+    background: var(--skel);
+    color: #fff;
+    font-weight: 700;
+    padding: 6px 16px;
+    border-radius: 999px;
+    font-size: 0.92em;
+    white-space: nowrap;
+  }
+  .card {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 2px 10px rgba(27, 42, 74, 0.05);
+  }
+  .table-wrap { overflow-x: auto; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+    min-width: 960px;
+  }
+  thead th {
+    background: var(--navy-soft);
+    color: var(--navy);
+    font-weight: 800;
+    text-align: right;
+    padding: 12px 14px;
+    border-bottom: 2px solid var(--skel);
+    border-inline-start: 1px solid var(--line);
+    vertical-align: top;
+    font-size: 1em;
+  }
+  thead th.lbl-col {
+    width: 12.5%;
+    background: #fafbfc;
+    border-inline-start: 0;
+    color: var(--skel);
+  }
+  .stage-num {
+    display: inline-block;
+    font-size: 0.8em;
+    font-weight: 800;
+    color: var(--skel);
+    background: var(--skel-bg);
+    padding: 2px 10px;
+    border-radius: 999px;
+  }
+  tbody th {
+    background: #fafbfc;
+    color: var(--navy);
+    font-weight: 800;
+    text-align: right;
+    padding: 11px 13px;
+    border-bottom: 1px solid var(--line);
+    vertical-align: top;
+  }
+  tbody td {
+    padding: 11px 13px;
+    border-bottom: 1px solid var(--line);
+    border-inline-start: 1px solid var(--line);
+    background: var(--skel-tint);
+    vertical-align: top;
+    overflow-wrap: anywhere;
+  }
+  tbody tr:last-child th,
+  tbody tr:last-child td { border-bottom: 0; }
+  tbody tr.name-row td {
+    font-weight: 700;
+    font-size: 1.02em;
+    color: var(--navy);
+    background: var(--paper);
+  }
+  ul {
+    margin: 0;
+    padding-inline-start: 18px;
+  }
+  li { margin-bottom: 4px; }
+  li:last-child { margin-bottom: 0; }
+  @media print {
+    @page { size: A4 landscape; margin: 8mm; }
+    body { background: #fff; padding: 0; font-size: 10.5px; }
+    .card { box-shadow: none; border-radius: 0; }
+    .table-wrap { overflow: visible; }
+    table { min-width: 0; }
+    thead th, tbody th, tbody td, .stage-num, .badge {
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    tr { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>שלד ההתפתחות — agri-climate — מול״י</h1>
+      <div class="sub">חלק א · אופק: עד שנתיים+ · 4 שלבים · מעודכן מפרוטוקול הפגישה · 2026-12-23</div>
+    </div>
+    <div class="badge">נעול</div>
+  </header>
+
+  <div class="card">
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th class="lbl-col">שלב</th>
+            <th><span class="stage-num">שלב 1</span></th>
+            <th><span class="stage-num">שלב 2</span></th>
+            <th><span class="stage-num">שלב 3</span></th>
+            <th><span class="stage-num">שלב 4</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="name-row">
+            <th>שם השלב</th>
+            <td>בניית והשקת ה-MVP: כ-50 מגדלים במי קולחים</td>
+            <td>הרחבה מדורגת: עוד מאגרים, אזורים וענפים, יכולות מערכת מרכזיות נוספות (לדוג׳ - אינטגרציות)</td>
+            <td>המשך הרחבה וצעדים ראשונים ל-GIS</td>
+            <td>שירות לכל ענפי הצומח (החזון), כל האזורים, יכולות מתקדמות נוספות</td>
+          </tr>
+          <tr>
+            <th>משך</th>
+            <td>4 חודשים (אפריל\מאי–יולי\אוגוסט 2027, לאחר מעבר ל-Production ע״י IT המשרד לפני פברואר 2027)</td>
+            <td>10 חודשים (אוגוסט\ספטמבר 2027–מאי\יוני 2028)</td>
+            <td>6 חודשים (יוני\יולי 2028–נובמבר\דצמבר 2028)</td>
+            <td>שנה+ / מעבר לאופק השנתיים (דצמבר 2028\ינואר 2029+)</td>
+          </tr>
+          <tr>
+            <th>טריגר למעבר</th>
+            <td>
+              <ul>
+                <li>אישורי IT ולשכה משפטית ומעבר ל-Production</li>
+                <li>50% מהמגדלים מדווחים שפעלו לפי המלצה</li>
+                <li>מדריכים משלימים אישור תוך עד 15 דק׳ ביום (הערכה — יאומת בפיילוט, לאחר 4 מחזורי מאגר)</li>
+              </ul>
+            </td>
+            <td>
+              <ul>
+                <li>אישור תקציב מההנהלה החדשה (&quot;הכרישים&quot;)</li>
+                <li>עמידה ביעדי ה-MVP (50% ביצוע, 15 דק׳ מדריך)</li>
+              </ul>
+            </td>
+            <td>
+              <ul>
+                <li>שביעות רצון חקלאים בשלב 2 (נכנסים, משלימים onboarding ומזינים בדיקות באופן שוטף)</li>
+                <li>מודל חלקה תקין</li>
+              </ul>
+            </td>
+            <td>
+              <ul>
+                <li>תשתית GIS ומערכות מסחריות פועלות על 1,000+ חקלאים</li>
+                <li>תקצוב קבוע בתוכנית העבודה המשרדית</li>
+              </ul>
+            </td>
+          </tr>
+          <tr>
+            <th>מטרה</th>
+            <td>
+              <ul>
+                <li>להקים ולהשיק את ה-MVP עם השלד מקצה לקצה, הנתונים, האישורים המשפטיים ושולח ה-SMS</li>
+                <li>לבדוק אם מגדל שמקבל התראה על המים או על מזג האוויר משוחח עם מול״י, מוסר מידע ופועל לפי ההמלצה</li>
+              </ul>
+            </td>
+            <td>
+              <ul>
+                <li>להוכיח שהשירות עובד בפריסה ארצית ל כ500 חקלאים</li>
+                <li>מאפשר הזנת מידע על בדיקות (מים, קרקע, צמח וחומר אורגני), והמלצות מותאמות למידע העדכני</li>
+                <li>הפצת מידע לחקלאים באמצעות מדריכי שה״מ (מותאם)</li>
+              </ul>
+            </td>
+            <td>
+              <ul>
+                <li>הרחבה לכ-1,000 חקלאים בפריסה ארצית</li>
+                <li>הרחבה של מקורות מידע על מים</li>
+                <li>יכולת התיעצות מקצועית עם גורם אנושי מוסמך</li>
+                <li>חיבור למפות מזיקים ומחלות</li>
+              </ul>
+            </td>
+            <td>
+              <ul>
+                <li>חקלאים בענפי הצומח מחוברים לסוכן האישי שמכיר את פרופיל המשק (hub)</li>
+                <li>מחובר למקורות מידע לאומיים ומוסמכים וגם לממשקים מסחריים</li>
+                <li>נותן המלצות מותאמות ובזמן, יכולות חישוב נוספות, יכולות GIS ועוד.</li>
+              </ul>
+            </td>
+          </tr>
+          <tr>
+            <th>תכולת מוצר</th>
+            <td>
+              <ul>
+                <li>התחברות מקישור אישי בהודעת SMS/פוש (ללא סיסמה)</li>
+                <li>המלצות השקיה ודישון מבוססות נתוני מים ומזג אוויר (העלאת קבצים ידנית)</li>
+                <li>שיחה חופשית וקולית בעברית לאיסוף מידע מהחקלאי</li>
+                <li>תור אישור למדריכי שה״מ לפני שליחה לחקלאי (US-03)</li>
+              </ul>
+            </td>
+            <td>
+              <ul>
+                <li>אונבוארדינג</li>
+                <li>הזנת בדיקות ופענוח מים, קרקע, צמח וחומר אורגני</li>
+                <li>התאמה אישית של המלצות שה״מ</li>
+                <li>הכרות ברמת חלקה במשק (parcel-level)</li>
+                <li>הפצת מידע כללי ממדריכי שטח בהתאמה אישית ע״י הסוכן</li>
+                <li>הזדהות מותאמת לרזולוציית חלקה + תשתית תצוגת מאקרו ראשונית למשרד</li>
+              </ul>
+            </td>
+            <td>
+              <ul>
+                <li>חיבור חלקות לפרצלציה במפה</li>
+                <li>ערוץ תקשורת דו-כיווני להתייעצות אישית עם מדריכים (שאלות + תמונות/קבצים)</li>
+                <li>הרחבת מקורות מידע על מים</li>
+                <li>התחלת אינטגרציה למערכות מסחריות (בקרי השקיה/דישון — API או דוחות)</li>
+                <li>מזיקים ומחלות (שלב ראשוני)</li>
+              </ul>
+            </td>
+            <td>
+              <ul>
+                <li>פרופיל משק מלא (hub) וממשקים אוטומטיים לכל מקורות המידע הלאומיים</li>
+                <li>ממשקים מלאים למערכות מסחריות (API / דוחות)</li>
+                <li>יכולות GIS מלאות + הגנת צומח + כלכלת ייצור ממוקדת</li>
+                <li>למידת מכונה חוזרת מידע המדריכים</li>
+                <li>תצוגת מאקרו נפרדת למשרד (דו״חות, מדיניות, אקלים ותמיכות)</li>
+              </ul>
+            </td>
+          </tr>
+          <tr>
+            <th>בעלי עניין וכמויות</th>
+            <td>
+              <ul>
+                <li>כ-50 חקלאים (מאגר אחד לכל חקלאי מתוך 7–10 מאגרים באזור מוגדר)</li>
+                <li>כ-5 מדריכי שה״מ</li>
+              </ul>
+            </td>
+            <td>
+              <ul>
+                <li>500 חקלאים</li>
+                <li>הערכה: 20–50 מדריכי שה״מ (יחס 1:10–1:25, לאישור שה״מ)</li>
+              </ul>
+            </td>
+            <td>
+              <ul>
+                <li>כ-1,000 חקלאים</li>
+                <li>מדריכי שה״מ רלוונטיים + צוות GIS (לאישור כמות)</li>
+              </ul>
+            </td>
+            <td>
+              <ul>
+                <li>כלל חקלאי ענפי הצומח (פוטנציאל ~12,500 משקים)</li>
+                <li>כלל מדריכי שה״מ (114 משרות)</li>
+                <li>הנהלת המשרד וקובעי מדיניות</li>
+              </ul>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+</body>
+</html>
