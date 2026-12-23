@@ -1,0 +1,672 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>מפת הדרכים</title>
+<!--
+  תבנית לוח ה-Roadmap — נשמר במיזם כ-מפת-דרכים-תקציב-וסיכונים-לוח.html, ליד מפת-דרכים-תקציב-וסיכונים.md, ונגזר ממנו.
+  הסוכן (מחולל Roadmap) ממלא רק את בלוק הנתונים (id="data"), ומחליף את כולו — הנתונים כאן הם דוגמה. העיצוב קבוע. Light theme בלבד.
+  example: true רק בדוגמה · venture · date · horizon (האופק, למשל "עד שנתיים")
+  status — שלושה מצבים, אותו קובץ ואותו קישור:
+    "שלד" — סולם ההתפתחות (תהליך 1): הקבוצה ממלאת את חלק א. אפשר להוסיף ולהסיר שלבים (עד 5). חלק ב — טיוטה של המוח, גלוי ונעול.
+            "העתקת סיכום" — חלק א בלבד, ומה השתנה מההכנה.
+    "טיוטה לתיקוף" — התיקוף המלא (תהליך 3), בתתי-קבוצות: כל אחד מסמן בראש העמודה "אני על השלב הזה". רק השלבים שסימן עריכים,
+            ורק חלק ב — חלק א נעול. "העתקת סיכום" — רק השלבים שסימן: 13 השורות, ומה שונה. שולחים למנטור הטכנולוגי.
+    "מתוקף" — התוצר הסופי: לקריאה בלבד, דף אחד.
+  stages: עד 5, לפי הסדר. לכל שלב:
+    חלק א — השלד: name, duration, trigger, goal — טקסט; product, stakeholders — רשימות
+    חלק ב — הנגזרות (טיוטה של המוח): success, value, challenges, marketing, tech, ops, metrics — רשימות
+  כל רשימה = בולטים. נושא או פיצ'ר — בולט נפרד, בכמה מילים. בלי פסקאות.
+  עריכות נשמרות בדפדפן, לכל מצב בנפרד. כל תת-קבוצה — מחשב משלה.
+  לשיתוף: מפרסמים כדף (Claude Artifact) מהקובץ שב-repo, ובכל עדכון — כולל מעבר בין מצבים — לאותו קישור.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  /* Layout: header, sticky bar (progress, copy, reset), live messages, one wide grid — a label column and a column per stage, right to left — in two parts: the skeleton and the derived rows. Light theme only. */
+  :root {
+    color-scheme: light;
+    --bg: #f4f5f7; --paper: #ffffff; --ink: #1c2430; --muted: #5d6878; --line: #d5dae2;
+    --navy: #1b2a4a; --navy-soft: #e8ecf3; --ok: #1e7a45; --ok-bg: #e3f4ea;
+    --warn: #b42318; --warn-bg: #fdecea; --info: #1f5f8b; --info-bg: #e7f0f7;
+    --chg: #8a5a00; --chg-bg: #fff6dc; --chg-line: #f0d48a;
+    --skel: #7a3f96; --skel-bg: #f4ecf8; --der: #1f5f8b; --der-bg: #eaf2f8; --focus: #1a5fd0;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink); }
+  body { font-family: "Assistant", "Heebo", "Arial Hebrew", Arial, sans-serif; font-size: clamp(14px, 0.9vw, 19px); line-height: 1.45; padding-block: 1.2em 3em; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); overflow-x: hidden; }
+  :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 4px; }
+  button { font: inherit; cursor: pointer; }
+  .example { background: var(--chg-bg); border: 1px dashed var(--chg); color: var(--chg); font-weight: 700; border-radius: 8px; padding: 0.3em 0.8em; margin-bottom: 0.8em; }
+  header.top { display: flex; align-items: flex-start; justify-content: space-between; gap: 1em; flex-wrap: wrap; }
+  h1 { margin: 0; font-size: 1.85em; font-weight: 800; text-wrap: balance; }
+  h1 .tag { font-weight: 600; color: var(--muted); }
+  .sub { color: var(--muted); margin-top: 0.15em; }
+  .ribbon { background: var(--navy); color: #fff; font-weight: 800; padding: 0.35em 1em; border-radius: 999px; }
+  .ribbon.final { background: var(--ok); }
+  .legend { display: flex; flex-wrap: wrap; gap: 0.4em 1.2em; margin-top: 0.8em; color: var(--muted); font-size: 0.92em; align-items: center; }
+  .key { display: inline-block; width: 0.9em; height: 0.9em; border-radius: 3px; vertical-align: -0.1em; margin-inline-end: 0.3em; }
+  .key.skel { background: var(--skel); } .key.der { background: var(--der); } .key.chg { background: var(--chg-bg); border: 1px solid var(--chg-line); }
+  .bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; margin: 0.9em calc(-1 * max(16px, env(safe-area-inset-left, 0px))) 0.6em; padding: 0.6em max(16px, env(safe-area-inset-left, 0px)); background: rgba(244, 245, 247, 0.97); border-bottom: 1px solid var(--line); display: flex; align-items: center; gap: 0.8em; flex-wrap: wrap; }
+  .count { font-weight: 800; font-size: 1.1em; background: var(--navy-soft); color: var(--navy); border-radius: 999px; padding: 0.15em 0.8em; white-space: nowrap; }
+  .chgcount { font-weight: 700; color: var(--chg); }
+  .tools { display: flex; gap: 0.4em; flex-wrap: wrap; margin-inline-start: auto; }
+  .btn { background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: 0.3em 0.8em; font-weight: 700; color: var(--ink); }
+  .btn.primary { background: var(--navy); border-color: var(--navy); color: #fff; }
+  .msgs { display: grid; gap: 0.4em; margin-bottom: 1em; }
+  .msg { border-radius: 8px; padding: 0.45em 0.8em; font-weight: 600; border-inline-start: 5px solid; overflow-wrap: anywhere; }
+  .msg.warn { background: var(--warn-bg); border-color: var(--warn); color: #7a1a12; }
+  .msg.info { background: var(--info-bg); border-color: var(--info); color: #173f5c; }
+  .msg.ok { background: var(--ok-bg); border-color: var(--ok); color: #14532d; }
+  /* עריכה: הגלילה בתוך מסגרת בגובה המסך — פס הגלילה האופקי תמיד גלוי בתחתית החלון, והכותרות נשארות במקום */
+  .scroll { overflow: auto; max-height: calc(100vh - 9em); max-height: calc(100dvh - 9em); border-radius: 12px; border: 1px solid var(--line); background: var(--paper); }
+  .grid { border: 0 !important; border-radius: 0 !important; }
+  /* מתוקף: דף אחד, בלי גלילה אופקית — העמודות מתכווצות לרוחב המסך */
+  .ro .scroll { overflow: visible; max-height: none; }
+  .ro .grid { min-width: 0 !important; }
+  .ro body, body.ro { font-size: clamp(12px, 0.8vw, 17px); }
+  .grid { display: grid; gap: 0; background: var(--paper); border: 1px solid var(--line); border-radius: 12px; min-width: max-content; }
+  .cell { padding: 0.55em 0.7em; border-bottom: 1px solid var(--line); border-inline-start: 1px solid var(--line); min-width: 0; }
+  .rowlbl { background: #fafbfc; font-weight: 800; position: sticky; inset-inline-start: 0; z-index: 2; border-inline-start: 0; }
+  .rowlbl small { display: block; font-weight: 600; color: var(--muted); font-size: 0.78em; }
+  .part { grid-column: 1 / -1; padding: 0.4em 0.8em; font-weight: 800; color: #fff; position: sticky; inset-inline-start: 0; }
+  .part.skel { background: var(--skel); } .part.der { background: var(--der); }
+  .part span { font-weight: 600; opacity: 0.9; font-size: 0.9em; }
+  .stagehead { background: var(--navy-soft); display: grid; gap: 0.35em; align-content: start; position: sticky; top: 0; z-index: 3; }
+  .corner { position: sticky; top: 0; inset-inline-start: 0; z-index: 4; background: #fafbfc; }
+  .stagehead .num { font-size: 0.8em; font-weight: 800; color: var(--muted); }
+  .appr { display: inline-flex; align-items: center; gap: 0.35em; font-weight: 700; font-size: 0.9em; color: var(--muted); cursor: pointer; }
+  .appr input { width: 1.1em; height: 1.1em; accent-color: var(--ok); }
+  .appr.on { color: var(--ok); }
+  .stagehead.done { background: var(--ok-bg); }
+  .stagehead.mine { background: var(--ok-bg); box-shadow: inset 0 -3px 0 var(--ok); }
+  .locked { opacity: 0.55; }
+  .rmstage { justify-self: start; background: none; border: none; color: var(--muted); font-size: 0.82em; text-decoration: underline; padding: 0; }
+  .rmstage:hover { color: var(--warn); }
+  .skelcell { background: color-mix(in srgb, var(--skel-bg) 55%, #fff); }
+  .val { font-weight: 700; overflow-wrap: anywhere; min-height: 1.4em; }
+  ul.items { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.25em; }
+  ul.items li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 0.35em; align-items: start; }
+  ul.items li::before { content: "•"; color: var(--muted); font-weight: 800; }
+  .it { overflow-wrap: anywhere; min-height: 1.4em; }
+  .ed { border-radius: 4px; padding: 0 0.15em; cursor: text; }
+  .ed:hover { background: var(--navy-soft); }
+  .ed:empty::before { content: attr(data-ph); color: var(--muted); font-weight: 400; }
+  .chg { background: var(--chg-bg); box-shadow: inset 0 0 0 1px var(--chg-line); border-radius: 4px; }
+  .x { background: none; border: none; color: var(--muted); font-size: 0.85em; padding: 0 0.25em; border-radius: 4px; opacity: 0.55; }
+  .x:hover, .x:focus-visible { opacity: 1; color: var(--warn); }
+  .plus { background: none; border: 1px dashed var(--line); color: var(--navy); font-weight: 700; font-size: 0.82em; border-radius: 6px; padding: 0 0.5em; margin-top: 0.3em; }
+  .plus:hover { border-style: solid; }
+  .ro .ed:hover { background: none; } .ro .ed { cursor: default; }
+  details.out { margin-top: 1.2em; }
+  details.out summary { cursor: pointer; font-weight: 700; color: var(--muted); }
+  details.out pre { white-space: pre-wrap; overflow-wrap: anywhere; background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: 0.8em; font-family: inherit; margin: 0.5em 0 0; }
+  .toast { position: fixed; inset-inline: 0; bottom: calc(1.2em + env(safe-area-inset-bottom, 0px)); margin: auto; width: max-content; max-width: calc(100% - 2em); background: var(--ink); color: #fff; border-radius: 10px; padding: 0.55em 0.9em; display: flex; gap: 0.8em; align-items: center; box-shadow: 0 6px 24px rgba(0,0,0,.2); z-index: 10; }
+  .toast button { background: none; border: 1px solid rgba(255,255,255,.5); color: #fff; border-radius: 6px; padding: 0.1em 0.6em; font-weight: 700; }
+  @media print { @page { size: A4 landscape; margin: 8mm; } .bar .tools, .x, .plus, .toast, details.out, .msgs { display: none !important; } body { background: #fff; font-size: 10.5px; } .scroll { overflow: visible; } .grid { min-width: 0; } .rowlbl, .part { position: static; } .cell { break-inside: avoid; } .part, .rowlbl, .stagehead, .skelcell { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
+</style>
+</head>
+<body>
+<div class="example" id="example" hidden>דוגמה — מיזם לדוגמה, לא מיזם אמיתי. הסוכן מחליף את כל הנתונים.</div>
+<header class="top">
+  <div>
+    <h1>מפת הדרכים <span class="tag" id="venture"></span></h1>
+    <div class="sub" id="meta"></div>
+  </div>
+  <div class="ribbon" id="ribbon"></div>
+</header>
+<div class="legend">
+  <span id="lgskel"><span class="key skel"></span>חלק א — השלד: החלטת הקבוצה מסולם ההתפתחות</span>
+  <span id="lgder"><span class="key der"></span>חלק ב — הנגזרות: טיוטה של המוח, לתיקוף</span>
+  <span id="lgchg"><span class="key chg"></span>שונה בתיקוף</span>
+</div>
+
+<div class="bar" id="bar">
+  <span class="count" id="count" aria-live="polite"></span>
+  <span class="chgcount" id="chgcount"></span>
+  <div class="tools" id="tools">
+    <button type="button" class="btn" id="addstage" hidden>+ שלב</button>
+    <button type="button" class="btn primary" id="copy">העתקת סיכום</button>
+    <button type="button" class="btn" id="reset">חזרה להצעה</button>
+  </div>
+</div>
+<div class="msgs" id="msgs" aria-live="polite"></div>
+
+<div class="scroll"><div class="grid" id="grid"></div></div>
+
+<details class="out" id="out"><summary>הסיכום, כ-Markdown</summary><pre id="summary"></pre></details>
+<div class="toast" id="toast" role="status" hidden><span id="toastMsg"></span><button type="button" id="toastBtn" hidden></button></div>
+
+<script type="application/json" id="data">
+{
+  "example": false,
+  "venture": "agri-climate — מול״י",
+  "date": "2026-12-23",
+  "horizon": "עד שנתיים",
+  "status": "שלד",
+  "stages": [
+    {
+      "name": "בניית והשקת ה-MVP: כ-50 מגדלים במי קולחים",
+      "duration": "4 חודשים (מרץ–יוני 2027, לאחר מעבר ל-Production ע״י IT המשרד לפני פברואר 2027)",
+      "trigger": "אישורי IT ולשכה משפטית ומעבר ל-Production · 50% מהמגדלים מדווחים שפעלו לפי המלצה · מדריכים משלימים אישור תוך 15 דק׳ ביום (לאחר 4 מחזורי מאגר)",
+      "goal": "להקים ולהשיק את ה-MVP עם השלד מקצה לקצה, הנתונים, האישורים המשפטיים ושולח ה-SMS — ולבדוק אם מגדל שמקבל התראה על המים או על מזג האוויר משוחח עם מול״י, מוסר מידע ופועל לפי ההמלצה",
+      "product": [
+        "התחברות מקישור אישי בהודעת SMS/פוש (ללא סיסמה)",
+        "המלצות השקיה ודישון מבוססות נתוני מים ומזג אוויר (העלאת קבצים ידנית)",
+        "שיחה חופשית וקולית בעברית לאיסוף מידע מהחקלאי",
+        "תור אישור למדריכי שה״מ לפני שליחה לחקלאי (US-03)"
+      ],
+      "stakeholders": [
+        "כ-50 חקלאים (מאגר אחד לכל חקלאי מתוך 7–10 מאגרים באזור מוגדר)",
+        "כ-5 מדריכי שה״מ"
+      ],
+      "success": [
+        "מעבר חלק מ-dev (אקסלרטור) ל-Production באחריות IT המשרד לפני פברואר 2027, עם אישורים משפטיים",
+        "הפיילוט רץ 4 חודשים בעונת ההשקיה (מרץ–יוני 2027) לאיסוף לפחות 4 מחזורי נתוני מאגר",
+        "כ-50 חקלאים (מאגר אחד לכל חקלאי מתוך 7–10 מאגרים באזור מוגדר) מקבלים התראת SMS/פוש, משוחחים ומוסרים מידע חדש",
+        "לפחות 50% מהמגדלים מדווחים שפעלו לפי ההמלצה; כ-5 מדריכי שה״מ משלימים אישור תוך עד 15 דקות ביום"
+      ],
+      "value": [
+        "מגדל: התחברות ישירה מהודעת SMS/פוש עם לינק אישי לשיחה חופשית וקולית בעברית — בלי שם משתמש וסיסמה",
+        "מגדל: המלצות השקיה ודישון מבוססות מידע מוסמך וממשלתי (מים ומזג אוויר) ללא ניגוד עניינים מסחרי",
+        "מדריך שה״מ: רואה את המידע שהמגדל מסר ומגיע בזמן ליותר משקים",
+        "משרד: הוכחת היתכנות בטוחה על כ-50 חקלאים ואיסוף מידע חדש מהשטח שלא קיים היום במשרד"
+      ],
+      "challenges": [
+        "מעבר dev → Production: האקסלרטור מממן רק סביבת פיתוח; המעבר ל-Production באחריות IT המשרד ומהווה חסם קריטי למרץ 2027",
+        "פער תקציבי לפיילוט: עלויות הכשרה, ליווי צמוד (\"החזקת יד\") ו-AI שוטף אינן כלולות בתקציב האקסלרטור",
+        "אישורי CTO (עיבוד AI באיחוד האירופי), סיווג מידע, שולח SMS, הסכם מז״א ולשכה משפטית טרם נסגרו",
+        "קושי חקלאים (גם צעירים) עם שם משתמש וסיסמה — נדרש שימור לינק אישי",
+        "נוסחת שה״מ ונורמות הדישון עוד לא סגורות; זמן כ-5 המדריכים (עד 15 דק׳ ביום) ואחריות מקצועית",
+        "איחור 2–4 שבועות במדידות מים; אסור ליצור תלות בפרויקט מערכות הנתונים הלאומי (רשות החדשנות)"
+      ],
+      "marketing": [
+        "גיוס והכשרה של כ-50 חקלאי הפיילוט (מאגר אחד לכל חקלאי באזור מוגדר) דרך כ-5 מדריכי שה״מ",
+        "ליווי צמוד (\"החזקת יד\") ביציאה לשטח במרץ 2027",
+        "תיאום נוסח ה-SMS ושם השולח מול דוברות המשרד והודעה אישית של המדריך לפני הפנייה הראשונה",
+        "מסרים בשפה של החקלאי (ייעול וחיסכון בתשומות, שירותיות) ולא מסרים משרדיים כלליים"
+      ],
+      "tech": [
+        "סביבות GCP (dev / test / prod), אזור נחיתה Git/CI ואחסון בישראל (C01) + העברה ל-Production ב-IT המשרד",
+        "העלאת קבצים ידנית למדידות וגזירה ממגל (US-02, T-01–T-04); ללא תלות בפרויקט רשות החדשנות",
+        "מנוע המלצות מבוסס מידע מוסמך ומסודר (C05, C09, C10), בדיקת תקינות (C14), דיבור לטקסט (C17)",
+        "שולח SMS/פוש עם לינק אישי חתום בלי סיסמה (US-15), תור אישור למדריכים (US-03)",
+        "התראות מים/מז״א (US-04, US-12), בקרת 7 ימים (US-11), מדדים ב-BigQuery",
+        "מחוץ ל-MVP במפורש: צילום בדיקות, ערוץ דו-כיווני עם מדריך, GIS, אינטגרציות מסחריות",
+        "הערכה: עלות AI/ענן עבור כ-50 מגדלים (נגזרת מבסיס ~931 ₪/חודש ל-100 מגדלים)"
+      ],
+      "ops": [
+        "עד פברואר 2027: סיום פיתוח MVP בסביבת פיתוח (אקסלרטור) והעברה ל-Production באחריות IT המשרד + אישורים משפטיים",
+        "מרץ–יוני 2027: הרצת הפיילוט ל-4 מחזורי מאגר עם הכשרה וליווי צמוד ל-50 החקלאים",
+        "צוות שה״מ (נוסחה, ידע, סט מקרים), לשכה משפטית, דוברות ו-IT המשרד; הדרכת כ-5 המדריכים ונוהל מחליף",
+        "תפעול יומי: גזירת והעלאת קבצים ידנית, ניטור תקלות ומעקב הודעות SMS",
+        "הצגת מפת הדרכים להנהלה החדשה (\"הכרישים\") לאישור ותקצוב שלבי ההמשך"
+      ],
+      "metrics": [
+        "Production ואישורים משפטיים לפני פברואר 2027; אישורים חוסמים (T-12, T-13, T-17, T-20) וסט המקרים (100%)",
+        "% מתוך כ-50 מגדלים שפעלו בגידול אחד לפחות (התחלה: 47% Kayma · יעד: 50%)",
+        "% מגדלים שנכנסו מה-SMS לשיחה (יעד: 60%) ו-% שמסרו מידע חדש שאינו קיים במשרד (יעד: 50%)",
+        "זמן אישור למדריך ביום (יעד: עד 15 דק׳) ו-% אישור באותו יום (יעד: 90%)",
+        "איסוף לפחות 4 מחזורי נתוני מאגר במהלך עונת ההשקיה (מרץ–יוני 2027)",
+        "שביעות רצון חקלאים (קריטריון מעבר לשלב 2)"
+      ]
+    },
+    {
+      "name": "הרחבה מדורגת: עוד מאגרים, אזורים וענפים, יכולות מערכת מרכזיות נוספות (לדוג׳ - אינטגרציות)",
+      "duration": "10 חודשים (יולי 2027–אפריל 2028)",
+      "trigger": "אישור תקציב מההנהלה החדשה (\"הכרישים\") + עמידה ביעדי ה-MVP (50% ביצוע, 15 דק׳ מדריך)",
+      "goal": "להוכיח שהשירות עובד בפריסה ארצית ל כ500 חקלאים מאפשר הזנת מידע על בדיקות (מים, קרקע, צמח וחומר אורגני), והמלצות מותאמות למידע העדכני. הפצת מידע לחקלאים באמצעות מדריכי שה״מ (מותאם)",
+      "product": [
+        "אונבוארדינג",
+        "הזנת בדיקות ופענוח מים, קרקע, צמח וחומר אורגני",
+        "התאמה אישית של המלצות שה״מ",
+        "הכרות ברמת חלקה במשק (parcel-level)",
+        "הפצת מידע כללי ממדריכי שטח בהתאמה אישית ע״י הסוכן (לדוג׳ התראת קרה לאבוקדו בצפון)",
+        "הזדהות מותאמת לרזולוציית חלקה + תשתית תצוגת מאקרו ראשונית למשרד"
+      ],
+      "stakeholders": [
+        "500 חקלאים",
+        "הערכה: 20–50 מדריכי שה״מ (יחס 1:10–1:25, לאישור שה״מ)"
+      ],
+      "success": [
+        "פריסה ארצית ל-500 חקלאים על פני 10 חודשים עם תהליך onboarding ממוסד (לא ידני כמו ב-MVP)",
+        "מעבר מרמת חקלאי לרזולוציית חלקה ספציפית (parcel-level) והכרות עמוקה עם המשק",
+        "חקלאים מזינים בדיקות (מים, קרקע, צמח וחומר אורגני) ומקבלים פענוח והמלצות מותאמות למידע העדכני",
+        "הפצת מידע כללי ממדריכי שטח (לדוג׳ התראת קרה לאבוקדו בצפון) כשהסוכן האישי מתאים אותו לפרופיל המשק"
+      ],
+      "value": [
+        "500 חקלאים: קליטה מסודרת, היכרות ברמת חלקה ופענוח בדיקות מעבדה בהמלצה מותאמת בזמן",
+        "חקלאים: מסרים אישיים וממוקדים מותאמים לגידול ולאזור — ולא הודעות משרדיות כלליות",
+        "מדריכי שה״מ: פרסום מידע אחד שמותאם אוטומטית לכל חקלאי + תמונת מצב מרוכזת",
+        "משרד והנהלה: איסוף דאטה לאומי עמוק יותר והוכחת סקייל ארצי לתוכנית העבודה"
+      ],
+      "challenges": [
+        "חסם זמן onboarding: התהליך ל-500 חקלאים מוערך בכחצי שנה לפחות — טרם נקבע מתי מתחיל",
+        "תלות בתקצוב: המשך לשלב 2 תלוי בעמידה בקריטריוני ה-MVP ובאישור תקציב מההנהלה החדשה (\"הכרישים\")",
+        "מורכבות טכנית של רזולוציית חלקה: מחייב זיהוי, מיפוי ומודל נתונים ברמת חלקה",
+        "מנגנון הזדהות (authentication): מעבר מלינק אישי ב-MVP להזדהות מלאה מול קושי חקלאים עם סיסמאות",
+        "היקף מדריכי שה״מ טרם הוגדר (\"מדריכי שה״מ ?\"); אימות פענוח 4 סוגי בדיקות; שיתוף נתוני מים לא מובטח"
+      ],
+      "marketing": [
+        "הפצת מידע וגיוס 500 חקלאים באמצעות מדריכי שה״מ (מותאם) וגלי הטמעה אזוריים",
+        "שגרירים מקרב כ-50 מגדלי הפיילוט ושיתוף תוצאות בארגוני חקלאים",
+        "תהליך onboarding ממוסד וערכות הדרכה למדריכים ולחקלאים פחות טכנולוגיים"
+      ],
+      "tech": [
+        "תהליך onboarding ממוסד (דיגיטלי/חצי-אוטומטי) ל-500 חקלאים",
+        "מודל נתונים והזדהות מתאימה ברזולוציית חלקה ספציפית (parcel-level)",
+        "מודול הזנה ופענוח בדיקות: מים, קרקע, צמח וחומר אורגני",
+        "מנוע הפצה והתאמה אישית של מידע ממדריכי שה״מ (למשל התראות קרה לפי גידול ואזור)",
+        "אינטגרציות אוטומטיות ראשונות למקורות המידע (מגל, מים, מז״א, שה״מ) + ממשק מדריך מורחב (7, 11, US-16)",
+        "תכנון תצוגה מובחנת: מיקרו לחקלאי (המשק שלו) מול מאקרו למשרד (רמה ארצית)",
+        "הערכה: הרחבת קיבולת ענן, AI ואחסון ל-500 חקלאים"
+      ],
+      "ops": [
+        "הערכה: העברת תחזוקה ופיתוח שוטף לצוות ה-IT של המשרד (טד״מ) ומנהל/ת מוצר",
+        "היערכות מוקדמת ל-onboarding של 500 חקלאים (הערכה מהפרוטוקול: חצי שנה לפחות)",
+        "קביעת כמות מדריכי שה״מ הנדרשת ומודל אישור מדורג למניעת עומס",
+        "תהליך אגרונומי שוטף לבקרת איכות הפענוח ועדכון נורמות לפי ענפים ואזורים",
+        "ליווי ותמיכה לחקלאים שאינם טכנולוגיים בתהליך הקליטה וההזדהות"
+      ],
+      "metrics": [
+        "מספר חקלאים פעילים (יעד: 500) ו-% השלמת onboarding ופרופיל ברמת חלקה",
+        "מספר ו-% בדיקות שהוזנו ופוענחו (מים, קרקע, צמח, חומר אורגני) ודיוק הפענוח",
+        "שביעות רצון חקלאים ו-% שביצעו המלצות מותאמות (נכנסים, מזינים מידע, מקבלים ומבצעים)",
+        "% הפצות מדריכים שנפתחו/הביאו לפעולה · % המלצות אוטומטיות vs קבצים ידניים",
+        "הערכה: עלות חודשית לחקלאי פעיל (AI + ענן + SMS)"
+      ]
+    },
+    {
+      "name": "המשך הרחבה וצעדים ראשונים ל-GIS",
+      "duration": "6 חודשים (מאי–אוקטובר 2028)",
+      "trigger": "שביעות רצון חקלאים בשלב 2 (נכנסים, משלימים onboarding ומזינים בדיקות באופן שוטף) + מודל חלקה תקין",
+      "goal": "הרחבה ל 1,000–2,000 חקלאים בפריסה ארצית הרחבה של מקורות מידע על מים יכולת התיעצות מקצועית עם גורם אנושי מוסמך וחיבור למפות מזיקים ומחלות",
+      "product": [
+        "חיבור חלקות לפרצלציה במפה",
+        "ערוץ תקשורת דו-כיווני להתייעצות אישית עם מדריכים רלוונטיים (שאלות + העלאת תמונות/קבצים)",
+        "הרחבת מקורות מידע על מים",
+        "התחלת אינטגרציה למערכות מסחריות (בקרי השקיה/דישון — API או העלאת דוחות ידנית)",
+        "מזיקים ומחלות (שלב ראשוני)"
+      ],
+      "stakeholders": [
+        "1,000–2,000 חקלאים",
+        "מדריכי שה״מ רלוונטיים + צוות GIS (לאישור כמות)"
+      ],
+      "success": [
+        "הרחבה ל-1,000–2,000 חקלאים בפריסה ארצית (לוח: ~1,000; פרוטוקול: 1,000–2,000 — לאשר)",
+        "צעדים ראשונים ב-GIS: חלקות החקלאים מחוברות לפרצלציה במפה",
+        "ערוץ תקשורת דו-כיווני להתייעצות מקצועית עם מדריך אנושי מוסמך (שאלות + תמונות/קבצים)",
+        "הרחבת מקורות מידע על מים, התחלת אינטגרציה למערכות מסחריות (בקרי השקיה/דישון) וחיבור למפות מזיקים ומחלות"
+      ],
+      "value": [
+        "חקלאים: תמונה מרחבית של החלקות (פרצלציה), מידע רחב יותר על מים והתראות מזיקים ומחלות",
+        "חקלאים: ערוץ התייעצות אישי ודו-כיווני עם מדריך שה״מ מוסמך (כולל העלאת תמונות/קבצים)",
+        "מדריכים: הופכים לגוף מקצועי העוסק באבחון וייעוץ מורכב במקום בתלונות יומיום",
+        "הנהלה ומשרד: חיבור ראשון למערכות מסחריות ושכבה מרחבית לאומית לקראת ה-hub המלא"
+      ],
+      "challenges": [
+        "אינטגרציות למערכות מסחריות (בקרי השקיה/דישון) מורכבות ולא תמיד אפשריות ב-API — לעיתים יידרש מעקף של העלאת דוחות ידנית",
+        "גישה, דיוק ועדכניות של שכבות הפרצלציה ומפות המזיקים והמחלות",
+        "זמינות מדריכים מוסמכים וניהול SLA לתור פניות דו-כיווניות ל-1,000–2,000 חקלאים",
+        "אבטחה ופרטיות בהצגת מיקום חלקות וחיבור מקורות מים ומערכות צד שלישי",
+        "טריגרים למעבר (מ-2 ל-3 ומ-3 ל-4) טרם הוגדרו בחלק א"
+      ],
+      "marketing": [
+        "הרחבה מ-500 ל-1,000–2,000 חקלאים דרך רשת מדריכי שה״מ וארגוני החקלאים",
+        "הצגת שכבת המפה, הייעוץ הדו-כיווני והתראות מזיקים ומחלות כיכולות ערך חדשות",
+        "שיתוף סיפורי מקרה מהשטח על זיהוי מוקדם ומניעת נזק באמצעות מפה + ייעוץ אנושי"
+      ],
+      "tech": [
+        "תשתית GIS ראשונית: חיבור חלקות לפרצלציה במפה",
+        "ערוץ התייעצות מקצועית דו-כיווני (שאלות, העלאת תמונות/קבצים, ניתוב למדריך הרלוונטי לפי אזור/ענף)",
+        "הרחבת מחברי מקורות מידע על מים + אינטגרציה למפות מזיקים ומחלות",
+        "התחלת אינטגרציה למערכות מסחריות (בקרי השקיה/דישון — API או העלאת דוחות ידנית)",
+        "הערכה: הרחבת קיבולת ענן, AI ושכבות גיאוגרפיות ל-1,000–2,000 חקלאים"
+      ],
+      "ops": [
+        "הערכה: צוות GIS ונתונים מרחביים מצטרף לעבודה עם צוות המוצר ו-IT (טד״מ)",
+        "הגדרת SLA ותור ניתוב לפניות ייעוץ אישי למדריכים רלוונטיים לפי תחום ואזור",
+        "תהליך עדכון ואימות שוטף של מפות מזיקים ומחלות, שכבות פרצלציה ונתוני מים נוספים",
+        "שיתופי פעולה עם ספקי בקרי השקיה/דישון לתקן העברת נתונים/דוחות"
+      ],
+      "metrics": [
+        "מספר חקלאים פעילים (יעד: ~1,000, או 1,000–2,000 לפי הפרוטוקול) ו-% חלקות המשויכות לפרצלציה במפה",
+        "מספר התייעצויות דו-כיווניות עם מדריכים, זמן מענה ממוצע ושיעור פתרון",
+        "מספר התראות מזיקים ומחלות שנפתחו והובילו לפעולה",
+        "מספר מערכות מסחריות (API/דוחות) ומקורות מים נוספים שמחוברים",
+        "שביעות רצון (NPS) ועלות חודשית לחקלאי פעיל (כולל GIS)"
+      ]
+    },
+    {
+      "name": "שירות לכל ענפי הצומח (החזון), כל האזורים, יכולות מתקדמות נוספות",
+      "duration": "שנה+ / מעבר לאופק השנתיים (נובמבר 2028+)",
+      "trigger": "תשתית GIS ומערכות מסחריות פועלות על 1,000+ חקלאים + תקצוב קבוע בתוכנית העבודה המשרדית",
+      "goal": "חקלאים בענפי הצומח מחוברים לסוכן האישי שמכיר את פרופיל המשק (hub) שמחובר למקורות מידע לאומיים ומוסמכים וגם לממשקים מסחריים ונותן המלצות מותאמות ובזמן, יכולות חישוב נוספות, יכולות GIS ועוד.",
+      "product": [
+        "פרופיל משק מלא (hub) וממשקים אוטומטיים לכל מקורות המידע הלאומיים והמוסמכים",
+        "ממשקים מלאים למערכות מסחריות (API / דוחות)",
+        "יכולות GIS מלאות + הגנת צומח (מחלות, מזיקים, הפחתת הדברה) + כלכלת ייצור ממוקדת",
+        "למידת מכונה חוזרת מידע המדריכים",
+        "תצוגת מאקרו נפרדת למשרד (דו״חות, מדיניות, אקלים ותמיכות)"
+      ],
+      "stakeholders": [
+        "כלל חקלאי ענפי הצומח (פוטנציאל ~12,500 משקים)",
+        "כלל מדריכי שה״מ (114 משרות)",
+        "הנהלת המשרד וקובעי מדיניות"
+      ],
+      "success": [
+        "כלל החקלאים ואנשי הצומח בכל האזורים מחוברים לסוכן האישי שמכיר את פרופיל המשק המלא (hub)",
+        "הסוכן מחובר למקורות מידע לאומיים מוסמכים ולמערכות מסחריות ונותן המלצות מותאמות בזמן אמת",
+        "למידת מכונה חוזרת מידע המדריכים משפרת בהתמדה את איכות ההמלצות",
+        "תצוגה מאקרו-לאומית למשרד תומכת במדיניות (ייעול משאבים, הפחתת זיהום מי תהום והדברה, חוק אקלים, מענקים)"
+      ],
+      "value": [
+        "כל חקלאי צומח (מיקרו): סוכן אישי אובייקטיבי (hub) — גידולים, חלקות, השקיה, בדיקות, הגנת צומח וכלכלת ייצור",
+        "יתרון מוסדי מול AI ציבורי: מידע ממשלתי מוסמך (רשות המים, בריאות) שאין למסחריים, ללא ניגוד עניינים",
+        "משרד והנהלה (מאקרו): קבלת החלטות מבוססת דאטה, ראייה ארצית, ניהול ידע לדו״חות ומדיניות אקלים/סביבה",
+        "מדינה: הפחתת זיהום מי תהום והדברה, ייעול תשומות, ביטחון תזונתי והגדלת הייצור המקומי"
+      ],
+      "challenges": [
+        "משך של 4 חודשים בלבד לשלב החזון — הועלו ספקות בפגישה אם הגעה לכלל החקלאים ריאלית באופק שנתיים",
+        "טריגר למעבר, תכולת מוצר ובעלי עניין וכמויות טרם הושלמו בחלק א",
+        "מניעת התרחבות יתר: הוסכם שלא לייצר פרויקטי ענק בכלכלת ייצור בתוך שנתיים",
+        "אינטגרציות מסחריות אינן מובטחות ב-API; תקינה, אבטחה, פרטיות ותקציב קבוע רב-שנתי",
+        "שילוב מאקרו-תצוגה למשרד לצד שפת שירות אישית לחקלאי (שני קהלים שונים)"
+      ],
+      "marketing": [
+        "שירות לאומי מוכר ומוטמע בכל מערך ההדרכה וארגוני החקלאים",
+        "שותפויות וחיבורים עם ספקי מערכות מסחריות לחיבור פרופיל המשק (API או העלאת דוחות)",
+        "שיתוף מקרי חיסכון והצלחה לפי ענף ואזור, וחיבור חקלאים שאינם טכנולוגיים לעולם הדיגיטלי"
+      ],
+      "tech": [
+        "ארכיטקטורת סוכן אישי ו-Hub מלא של פרופיל המשק (גידולים, חלקות, מערכת השקיה, בדיקות, היסטוריה)",
+        "ממשקים אוטומטיים לכל מקורות המידע הלאומיים והמוסמכים + חיבור למערכות מסחריות (API / העלאת דוחות ידנית)",
+        "יכולות GIS מלאות, הגנת צומח (מחלות, מזיקים, הפחתת הדברה) וכלכלת ייצור ממוקדת",
+        "תצוגת מאקרו נפרדת למשרד (אנליטיקה ארצית, דו״חות, מדיניות ותמיכות) + למידה חוזרת מידע המדריכים",
+        "הערכה: סקייל ארצי לעד ~12,500 משקי צומח, SLA ואבטחה מלאים"
+      ],
+      "ops": [
+        "הערכה: יחידת מוצר ותפעול קבועה במשרד (IT/טד״מ + שה״מ)",
+        "ממשל נתונים והסכמים רב-שנתיים עם רשות המים, מקורות, בריאות והגנ״ס + ניהול שותפויות מסחריות",
+        "מנגנון הזנה, בקרה ושיפור מתמיד של ידע המדריכים ב-AI",
+        "שילוב הנתונים הארציים בתהליכי מדיניות, מענקים, תמיכות ישירות ועמידה ביעדי אקלים וסביבה"
+      ],
+      "metrics": [
+        "הערכה: % משקים פעילים מתוך ~12,500 משקי צומח ושיעור כיסוי ענפים/אזורים",
+        "מדדי השפעה לאומיים: ייעול משאבים ודשנים (מול ~91 ₪/דונם), ירידה בזיהום מי תהום ובחומרי הדברה",
+        "היקף ועומק מידע חדש שנאסף מהשטח וזמינותו לדו״חות ומדיניות",
+        "זמינות מערכת (SLA), עלות תפעול שנתית למשק ו-NPS לאומי",
+        "מספר מערכות מסחריות ומקורות לאומיים מחוברים (API / דוחות)"
+      ]
+    }
+  ]
+}
+</script>
+<script>
+(function () {
+  var raw = document.getElementById("data").textContent;
+  var d = JSON.parse(raw);
+  var MODE = d.status === "מתוקף" ? "final" : d.status === "שלד" ? "skel" : "val";
+  var final = MODE === "final";
+  var KEY = "roadmap-board:" + MODE + ":" + hash(raw);
+  var MAX = 5;
+  var toastTimer = null;
+  var ROWS = [
+    { part: "skel", key: "name", label: "שם השלב", text: true },
+    { part: "skel", key: "duration", label: "משך", text: true },
+    { part: "skel", key: "trigger", label: "טריגר למעבר", text: true },
+    { part: "skel", key: "goal", label: "מטרה", text: true },
+    { part: "skel", key: "product", label: "תכולת מוצר" },
+    { part: "skel", key: "stakeholders", label: "בעלי עניין וכמויות" },
+    { part: "der", key: "success", label: "איך תיראה הצלחה" },
+    { part: "der", key: "value", label: "הצעת הערך" },
+    { part: "der", key: "challenges", label: "אתגרים וחסמים" },
+    { part: "der", key: "marketing", label: "שיווק וערוצים" },
+    { part: "der", key: "tech", label: "טכנולוגיה" },
+    { part: "der", key: "ops", label: "תפעול ומודל הפעלה" },
+    { part: "der", key: "metrics", label: "מדדים ומדידה" }
+  ];
+
+  function hash(s) { var h = 0; for (var i = 0; i < s.length; i++) { h = (h * 31 + s.charCodeAt(i)) | 0; } return String(h); }
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function clone(x) { return JSON.parse(JSON.stringify(x)); }
+  function blank() { var s = {}; ROWS.forEach(function (r) { s[r.key] = r.text ? "" : []; }); return s; }
+  function norm(s) { ROWS.forEach(function (r) { if (r.text) s[r.key] = s[r.key] || ""; else s[r.key] = (s[r.key] || []).filter(function (x) { return x != null; }); }); return s; }
+  function fresh() {
+    var st = clone((d.stages || []).filter(Boolean)).slice(0, MAX).map(norm);
+    st.forEach(function (s, i) { s.orig = i; });
+    return { stages: st, mine: [] };
+  }
+  var base = fresh();
+  function load() { if (final) return null; try { var s = JSON.parse(localStorage.getItem(KEY) || "null"); if (s && s.stages) { s.mine = s.mine || []; return s; } } catch (e) {} return null; }
+  function save() { if (final) return; try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+  var state = load() || fresh();
+
+  function same(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
+  function orig(s) { return s.orig != null ? base.stages[s.orig] : null; }
+  function changed(s, key) { if (final) return false; var o = orig(s); return o ? !same(s[key], o[key]) : !same(s[key], blank()[key]); }
+  function isMine(i) { return state.mine.indexOf(i) !== -1; }
+  function canEdit(i, r) { if (final) return false; if (MODE === "skel") return r.part === "skel"; return r.part === "der" && isMine(i); }
+
+  if (d.example) document.getElementById("example").hidden = false;
+  document.title = "מפת הדרכים" + (d.venture ? " — " + d.venture : "");
+  document.getElementById("venture").textContent = d.venture ? "— " + d.venture : "";
+  var rb = document.getElementById("ribbon");
+  rb.textContent = final ? "ה-Roadmap המתוקף של הקבוצה" : MODE === "skel" ? "סולם ההתפתחות: ממלאים את חלק א — השלד." : "תיקוף מלא: סמנו את השלבים שלכם, ותקפו את חלק ב.";
+  if (final) { rb.classList.add("final"); document.getElementById("tools").hidden = true; document.getElementById("lgchg").hidden = true; document.body.classList.add("ro"); document.getElementById("lgder").lastChild.textContent = "חלק ב — הנגזרות: תוקפו עם הקבוצה"; }
+  if (MODE === "skel") { document.getElementById("addstage").hidden = false; document.getElementById("lgder").lastChild.textContent = "חלק ב — הנגזרות: טיוטה של המוח, לעיון. ממלאים בתיקוף"; }
+  if (MODE === "val") document.getElementById("lgskel").lastChild.textContent = "חלק א — השלד: ננעל בסולם ההתפתחות";
+
+  function editable(tag, cls, text, label, on, set) {
+    var n = el(tag, (cls ? cls + " " : "") + "ed", text || "");
+    if (!on) return n;
+    var before = text || "";
+    n.contentEditable = "true"; n.spellcheck = false;
+    n.setAttribute("role", "textbox"); n.setAttribute("aria-label", label); n.dataset.ph = label;
+    n.addEventListener("focus", function () { before = n.textContent; });
+    n.addEventListener("keydown", function (e) {
+      if (e.key === "Enter") { e.preventDefault(); n.blur(); }
+      if (e.key === "Escape") { n.textContent = before; n.blur(); }
+    });
+    n.addEventListener("paste", function (e) {
+      e.preventDefault();
+      var t = ((e.clipboardData || window.clipboardData).getData("text") || "").replace(/\s+/g, " ");
+      document.execCommand("insertText", false, t);
+    });
+    n.addEventListener("blur", function () { var t = n.textContent.replace(/\s+/g, " ").trim(); n.textContent = t; if (t !== before) { set(t); save(); render(); } });
+    return n;
+  }
+
+  function cellFor(s, i, r) {
+    var on = canEdit(i, r);
+    var c = el("div", "cell" + (r.part === "skel" ? " skelcell" : "") + (!final && !on && (MODE === "val" || r.part === "der") ? " locked" : ""));
+    var box = el("div", changed(s, r.key) ? "chg" : "");
+    if (r.text) {
+      box.append(editable("div", "val", s[r.key], r.label, on, function (t) { s[r.key] = t; }));
+    } else {
+      var ul = el("ul", "items");
+      s[r.key].forEach(function (t, j) {
+        var li = el("li");
+        li.append(editable("span", "it", t, r.label, on, function (v) { if (v) s[r.key][j] = v; else s[r.key].splice(j, 1); }));
+        if (on) {
+          var x = el("button", "x", "✕"); x.type = "button"; x.setAttribute("aria-label", "מחיקת בולט");
+          x.addEventListener("click", function () {
+            var old = s[r.key][j]; s[r.key].splice(j, 1); save(); render();
+            toast("הבולט נמחק", "ביטול", function () { s[r.key].splice(j, 0, old); save(); render(); });
+          });
+          li.append(x);
+        } else li.append(el("span"));
+        ul.append(li);
+      });
+      box.append(ul);
+      if (on) {
+        var p = el("button", "plus", "+ בולט"); p.type = "button";
+        p.addEventListener("click", function () {
+          s[r.key].push(""); render();
+          var n = document.querySelectorAll('[data-k="' + i + ':' + r.key + '"] .it'); if (n.length) n[n.length - 1].focus();
+        });
+        box.append(p);
+      }
+    }
+    c.dataset.k = i + ":" + r.key;
+    c.append(box);
+    return c;
+  }
+
+  function render() {
+    var g = document.getElementById("grid"); g.textContent = "";
+    var n = state.stages.length;
+    g.style.gridTemplateColumns = final ? "minmax(6.5em, 8.5em) repeat(" + n + ", minmax(0, 1fr))" : "minmax(9em, 11em) repeat(" + n + ", minmax(14em, 1fr))";
+    g.append(el("div", "cell rowlbl corner", ""));
+    state.stages.forEach(function (s, i) {
+      var h = el("div", "cell stagehead" + (MODE === "val" && isMine(i) ? " mine" : ""));
+      h.append(el("span", "num", "שלב " + (i + 1)));
+      if (MODE === "val") {
+        var lab = el("label", "appr" + (isMine(i) ? " on" : ""));
+        var cb = el("input"); cb.type = "checkbox"; cb.checked = isMine(i);
+        cb.addEventListener("change", function () { if (cb.checked) state.mine.push(i); else state.mine.splice(state.mine.indexOf(i), 1); state.mine.sort(); save(); render(); });
+        lab.append(cb, document.createTextNode("אני על השלב הזה"));
+        h.append(lab);
+      }
+      if (MODE === "skel" && n > 1) {
+        var rm = el("button", "rmstage", "הסרת השלב"); rm.type = "button";
+        rm.addEventListener("click", function () {
+          var old = state.stages.splice(i, 1)[0]; save(); render();
+          toast("שלב " + (i + 1) + " הוסר", "ביטול", function () { state.stages.splice(i, 0, old); save(); render(); });
+        });
+        h.append(rm);
+      }
+      g.append(h);
+    });
+    var lastPart = null;
+    ROWS.forEach(function (r) {
+      if (r.part !== lastPart) {
+        lastPart = r.part;
+        var pt = el("div", "part " + r.part);
+        pt.append(document.createTextNode(r.part === "skel" ? "חלק א — שלד ההתפתחות " : "חלק ב — שורות נגזרות "));
+        var note = final ? (r.part === "skel" ? "· החלטת הקבוצה" : "· תוקף עם הקבוצה")
+          : MODE === "skel" ? (r.part === "skel" ? "· ממלאים כאן, לפי המסגרת" : "· טיוטה של המוח, לעיון. ממלאים בתיקוף")
+          : (r.part === "skel" ? "· נעול. שינוי בשלד — רק בהחלטה של כל הקבוצה" : "· „מה מתוך זה נכון, ומה צריך לתקן?” — עורכים רק בשלבים שסימנתם");
+        pt.append(el("span", null, note));
+        g.append(pt);
+      }
+      g.append(el("div", "cell rowlbl", r.label));
+      state.stages.forEach(function (s, i) { g.append(cellFor(s, i, r)); });
+    });
+    document.getElementById("addstage").disabled = n >= MAX;
+    update();
+  }
+
+  function stageChanges(s, i, rows) {
+    var out = [], o = orig(s);
+    rows.forEach(function (r) {
+      if (!changed(s, r.key)) return;
+      var b = o ? o[r.key] : blank()[r.key], a = s[r.key];
+      var bt = r.text ? (b || "—") : (b.length ? b.join(" · ") : "—");
+      var at = r.text ? (a || "—") : (a.filter(Boolean).length ? a.filter(Boolean).join(" · ") : "—");
+      out.push({ stage: i + 1, row: r.label, before: bt, after: at });
+    });
+    return out;
+  }
+  function skelRows() { return ROWS.filter(function (r) { return r.part === "skel"; }); }
+  function emptyIn(s, rows) { return rows.filter(function (r) { var v = s[r.key]; return r.text ? !v : !v.filter(Boolean).length; }).map(function (r) { return r.label; }); }
+
+  function messages() {
+    var m = [];
+    if (MODE === "skel") {
+      var e = [];
+      state.stages.forEach(function (s, i) { var x = emptyIn(s, skelRows()); if (x.length) e.push("שלב " + (i + 1) + ": " + x.join(", ")); });
+      if (e.length) m.push(["info", "<b>חסר בחלק א:</b> " + e.join(" · ")]);
+      else m.push(["ok", "<b>חלק א מלא בכל השלבים.</b> לוחצים \"העתקת סיכום\" ומדביקים למוח."]);
+    } else {
+      if (!state.mine.length) m.push(["warn", "<b>סמנו בראש העמודה \"אני על השלב הזה\"</b> לשלבים שהוקצו לכם. רק הם עריכים, ורק הם נכנסים לסיכום."]);
+      else m.push(["info", "<b>השלבים שלכם:</b> " + state.mine.map(function (i) { return (i + 1) + " — " + (state.stages[i].name || ""); }).join(" · ") + ". בסוף — \"העתקת סיכום\", ושולחים למנטור הטכנולוגי."]);
+    }
+    return m;
+  }
+
+  function rowLines(s, rows, L) {
+    rows.forEach(function (r) {
+      if (r.key === "name") return;
+      if (r.text) L.push("- **" + r.label + ":** " + (s[r.key] || "—"));
+      else { var v = s[r.key].filter(Boolean); L.push("- **" + r.label + ":**" + (v.length ? "" : " —")); v.forEach(function (t) { L.push("  - " + t); }); }
+    });
+  }
+  function summary() {
+    var L = [];
+    if (MODE === "skel") {
+      L.push("# שלד ההתפתחות — " + (d.venture || ""));
+      L.push("> חלק א, מסולם ההתפתחות · " + state.stages.length + " שלבים · אופק: " + (d.horizon || "—"));
+      state.stages.forEach(function (s, i) { L.push(""); L.push("## שלב " + (i + 1) + " — " + (s.name || "")); rowLines(s, skelRows(), L); });
+      var gone = base.stages.filter(function (o, k) { return !state.stages.some(function (s) { return s.orig === k; }); });
+      L.push(""); L.push("## מה השתנה מההכנה");
+      var any = false;
+      state.stages.forEach(function (s, i) {
+        if (s.orig == null) { L.push("- שלב " + (i + 1) + " — **חדש**"); any = true; return; }
+        stageChanges(s, i, skelRows()).forEach(function (c) { L.push("- שלב " + c.stage + " · " + c.row + ": " + c.before + " ← " + c.after); any = true; });
+      });
+      gone.forEach(function (o) { L.push("- **הוסר:** " + (o.name || "שלב")); any = true; });
+      if (!any) L.push("- לא השתנה דבר.");
+      return L.join("\n");
+    }
+    var ids = MODE === "final" ? state.stages.map(function (s, i) { return i; }) : state.mine;
+    L.push("# תיקוף — " + (d.venture || "") + " · השלבים: " + (ids.length ? ids.map(function (i) { return i + 1; }).join(", ") : "—"));
+    if (!ids.length) { L.push("לא סומנו שלבים. מסמנים בראש העמודה \"אני על השלב הזה\"."); return L.join("\n"); }
+    ids.forEach(function (i) { var s = state.stages[i]; L.push(""); L.push("## שלב " + (i + 1) + " — " + (s.name || "")); rowLines(s, ROWS, L); });
+    L.push(""); L.push("## מה שינינו");
+    var ch = []; ids.forEach(function (i) { ch = ch.concat(stageChanges(state.stages[i], i, ROWS)); });
+    if (!ch.length) L.push("- לא שונה דבר.");
+    ch.forEach(function (c) { L.push("- שלב " + c.stage + " · " + c.row + ": " + c.before + " ← " + c.after); });
+    return L.join("\n");
+  }
+
+  function update() {
+    var n = state.stages.length;
+    var ch = 0; state.stages.forEach(function (s, i) { ch += stageChanges(s, i, MODE === "skel" ? skelRows() : ROWS).length; });
+    document.getElementById("count").textContent = final ? n + " שלבים" : MODE === "skel" ? n + " שלבים" : state.mine.length + " / " + n + " שלבים שלי";
+    document.getElementById("chgcount").textContent = final ? "" : (ch ? ch + " שינויים" : "");
+    var mb = document.getElementById("msgs"); mb.textContent = "";
+    if (!final) messages().forEach(function (x) { var e = el("div", "msg " + x[0]); e.innerHTML = x[1]; mb.append(e); });
+    document.getElementById("summary").textContent = summary();
+    document.getElementById("meta").textContent = [d.date, d.horizon ? "אופק: " + d.horizon : "", n + " שלבים", final ? "מתוקף" : "עורכים כאן, ובסוף \"העתקת סיכום\""].filter(Boolean).join(" · ");
+  }
+
+  function toast(msg, action, fn) {
+    var t = document.getElementById("toast"), b = document.getElementById("toastBtn");
+    document.getElementById("toastMsg").textContent = msg;
+    b.hidden = !action; b.textContent = action || "";
+    b.onclick = fn ? function () { fn(); t.hidden = true; } : null;
+    t.hidden = false; clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.hidden = true; }, 7000);
+  }
+
+  document.getElementById("copy").addEventListener("click", function () {
+    if (MODE === "val" && !state.mine.length) { toast("קודם מסמנים \"אני על השלב הזה\" — רק השלבים שסימנתם נכנסים לסיכום."); return; }
+    var text = summary();
+    function fallback() {
+      var ok = false;
+      try { var ta = el("textarea"); ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0"; document.body.append(ta); ta.select(); ok = document.execCommand("copy"); ta.remove(); } catch (e) {}
+      done(ok);
+    }
+    function done(ok) { if (!ok) document.getElementById("out").open = true; toast(ok ? (MODE === "val" ? "הסיכום הועתק — שולחים למנטור הטכנולוגי" : "הסיכום הועתק — הדביקו למוח") : "לא הצלחתי להעתיק — הסיכום פתוח למטה"); }
+    try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { done(true); }, fallback); else fallback(); } catch (e) { fallback(); }
+  });
+  document.getElementById("addstage").addEventListener("click", function () {
+    if (state.stages.length >= MAX) return;
+    state.stages.push(blank()); save(); render();
+    var n = document.querySelectorAll('[data-k="' + (state.stages.length - 1) + ':name"] .val'); if (n.length) n[0].focus();
+  });
+  document.getElementById("reset").addEventListener("click", function () {
+    var prev = JSON.stringify(state);
+    state = fresh(); save(); render();
+    toast("הלוח חזר להצעה", "ביטול", function () { state = JSON.parse(prev); save(); render(); });
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
