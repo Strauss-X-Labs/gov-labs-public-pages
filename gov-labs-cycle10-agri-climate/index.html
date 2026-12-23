@@ -146,7 +146,7 @@
   "venture": "agri-climate — מול״י",
   "date": "2026-12-23",
   "horizon": "עד שנתיים",
-  "status": "שלד",
+  "status": "טיוטה לתיקוף",
   "stages": [
     {
       "name": "בניית והשקת ה-MVP: כ-50 מגדלים במי קולחים",
@@ -449,16 +449,16 @@
   function orig(s) { return s.orig != null ? base.stages[s.orig] : null; }
   function changed(s, key) { if (final) return false; var o = orig(s); return o ? !same(s[key], o[key]) : !same(s[key], blank()[key]); }
   function isMine(i) { return state.mine.indexOf(i) !== -1; }
-  function canEdit(i, r) { if (final) return false; if (MODE === "skel") return r.part === "skel"; return r.part === "der" && isMine(i); }
+  function canEdit(i, r) { if (final) return false; if (MODE === "skel") return r.part === "skel"; return isMine(i); }
 
   if (d.example) document.getElementById("example").hidden = false;
   document.title = "מפת הדרכים" + (d.venture ? " — " + d.venture : "");
   document.getElementById("venture").textContent = d.venture ? "— " + d.venture : "";
   var rb = document.getElementById("ribbon");
-  rb.textContent = final ? "ה-Roadmap המתוקף של הקבוצה" : MODE === "skel" ? "סולם ההתפתחות: ממלאים את חלק א — השלד." : "תיקוף מלא: סמנו את השלבים שלכם, ותקפו את חלק ב.";
+  rb.textContent = final ? "ה-Roadmap המתוקף של הקבוצה" : MODE === "skel" ? "סולם ההתפתחות: ממלאים את חלק א — השלד." : "תיקוף מלא: סמנו את השלבים שלכם, ועורכים גם את חלק א וגם את חלק ב.";
   if (final) { rb.classList.add("final"); document.getElementById("tools").hidden = true; document.getElementById("lgchg").hidden = true; document.body.classList.add("ro"); document.getElementById("lgder").lastChild.textContent = "חלק ב — הנגזרות: תוקפו עם הקבוצה"; }
   if (MODE === "skel") { document.getElementById("addstage").hidden = false; document.getElementById("lgder").lastChild.textContent = "חלק ב — הנגזרות: טיוטה של המוח, לעיון. ממלאים בתיקוף"; }
-  if (MODE === "val") document.getElementById("lgskel").lastChild.textContent = "חלק א — השלד: ננעל בסולם ההתפתחות";
+  if (MODE === "val") document.getElementById("lgskel").lastChild.textContent = "חלק א — השלד: עריך בשלבים שסימנתם";
 
   function editable(tag, cls, text, label, on, set) {
     var n = el(tag, (cls ? cls + " " : "") + "ed", text || "");
@@ -549,7 +549,7 @@
         pt.append(document.createTextNode(r.part === "skel" ? "חלק א — שלד ההתפתחות " : "חלק ב — שורות נגזרות "));
         var note = final ? (r.part === "skel" ? "· החלטת הקבוצה" : "· תוקף עם הקבוצה")
           : MODE === "skel" ? (r.part === "skel" ? "· ממלאים כאן, לפי המסגרת" : "· טיוטה של המוח, לעיון. ממלאים בתיקוף")
-          : (r.part === "skel" ? "· נעול. שינוי בשלד — רק בהחלטה של כל הקבוצה" : "· „מה מתוך זה נכון, ומה צריך לתקן?” — עורכים רק בשלבים שסימנתם");
+          : (r.part === "skel" ? "· עריך בשלבים שסימנתם (שינוי בשלד — לתיאום עם הקבוצה)" : "· „מה מתוך זה נכון, ומה צריך לתקן?” — עורכים רק בשלבים שסימנתם");
         pt.append(el("span", null, note));
         g.append(pt);
       }
